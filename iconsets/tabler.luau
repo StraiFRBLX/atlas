@@ -20,12 +20,11 @@ local serde = require("@lune/serde")
 local stdio = require("@lune/stdio")
 
 local loadPackage = require("../tools/npm")
-local blacklist = serde.decode("json", fs.readFile(debug.info(1, "s") .. "_blacklist.json"))
 
 local catalog = loadPackage("@tabler/icons", process.args[1], function(folder)
     local records = serde.decode("json", fs.readFile(`{folder}/icons.json`))
-
-    for _, name in blacklist do
+    local blacklist = fs.readFile(debug.info(1, "s") .. "_blacklist.json")
+    for _, name in serde.decode("json", blacklist) do
         records[name] = nil
     end
 
@@ -36,7 +35,6 @@ local catalog = loadPackage("@tabler/icons", process.args[1], function(folder)
         end
 
         local styles = {}
-
         for style in record.styles do
             styles[style] = fs.readFile(`{folder}/icons/{style}/{name}.svg`)
         end
@@ -52,10 +50,7 @@ local catalog = loadPackage("@tabler/icons", process.args[1], function(folder)
 end)
 
 catalog.set = "tabler"
-catalog.author = {
-    name = "Paweł Kuna",
-    username = "codecalm",
-}
+catalog.author = "Paweł Kuna"
 catalog.license.name = catalog.license.text:match("^%s*([^\r\n]+)")
 
 stdio.write(serde.encode("json", catalog) .. "\n")

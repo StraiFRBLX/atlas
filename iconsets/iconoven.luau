@@ -20,10 +20,10 @@ local serde = require("@lune/serde")
 local stdio = require("@lune/stdio")
 
 local loadPackage = require("../tools/npm")
-local blacklist = serde.decode("json", fs.readFile(debug.info(1, "s") .. "_blacklist.json"))
 
+local blacklist = fs.readFile(debug.info(1, "s") .. "_blacklist.json")
 local excluded = {}
-for _, name in blacklist do
+for _, name in serde.decode("json", blacklist) do
     excluded[name] = true
 end
 
@@ -31,7 +31,7 @@ local catalog = loadPackage("@iconoven/svg", process.args[1], function(folder)
     local index = serde.decode("json", fs.readFile(`{folder}/icons.json`))
     local icons = {}
 
-    -- IconOven also ships a copy of each SVG under every alias.
+    -- The names list omits duplicate files that IconOven ships for aliases.
     for _, name in index.names do
         if excluded[name] then
             continue
@@ -49,7 +49,7 @@ local catalog = loadPackage("@iconoven/svg", process.args[1], function(folder)
 end)
 
 catalog.set = "iconoven"
-catalog.author = { name = "Appic Marketing LLC" }
+catalog.author = "Appic Marketing LLC"
 
 -- The license starts with a scope notice before the MIT text.
 catalog.license.name = "MIT License"
