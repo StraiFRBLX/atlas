@@ -6,6 +6,9 @@ tabler.luau
 Handles preparation and handover to the rest of the CI process.
 Iconset: https://github.com/tabler/tabler-icons
 
+Certain icons are excluded in order to align with the
+Roblox Terms of Service & Community Standards.
+
 Usage:
     lune run iconsets/tabler.luau <"version"|latest> > tabler.json
     -> Outputs the result to a `tabler.json` file in the root directory of the project.
@@ -66,10 +69,18 @@ local ok, packageData = pcall(function()
 
     local folder = `{dir}/node_modules/@tabler/icons`
     local records = serde.decode("json", fs.readFile(`{folder}/icons.json`))
-    local icons = {}
 
-    --// Tabler lists each icon once in icons.json but ships extra files for aliases.
+    local blacklist = fs.readFile(debug.info(1, "s") .. "_blacklist.json")
+    for _, name in serde.decode("json", blacklist) do
+        records[name] = nil
+    end
+
+    local icons = {}
     for name, record in records do
+        if record.category == "Brand" then
+            continue
+        end
+
         local styles = {}
 
         for style in record.styles do
