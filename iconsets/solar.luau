@@ -10,8 +10,8 @@ Certain icons are excluded in order to align with the
 Roblox Terms of Service & Community Standards.
 
 Usage:
-    lune run iconsets/solar.luau <"version"|latest> > solar.json
-    -> Outputs the result to a `solar.json` file in the root directory of the project.
+    lune run iconsets/solar.luau <"version"|latest> > output/solar.json
+    -> Creates a `solar.json` file in the untracked output directory of the project.
 ]]
 
 local fs = require("@lune/fs")
