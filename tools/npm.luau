@@ -1,0 +1,75 @@
+local datetime = require("@lune/datetime")
+local fs = require("@lune/fs")
+local net = require("@lune/net")
+local process = require("@lune/process")
+local serde = require("@lune/serde")
+
+local function removeTree(dir: string)
+    for _, entry in fs.readDir(dir) do
+        local path = `{dir}/{entry}`
+
+        if fs.isDir(path) then
+            removeTree(path)
+        else
+            fs.removeFile(path)
+        end
+    end
+
+    fs.removeDir(dir)
+end
+
+return function(packageName: string, version: string, readIcons: (string) -> any)
+    -- npm only includes publication dates in the full package metadata.
+    local response = net.request(`https://registry.npmjs.org/{packageName}`)
+    assert(response.ok, `npm registry: HTTP {response.statusCode} {response.statusMessage}`)
+
+    local registry = serde.decode("json", response.body)
+
+    if version == "latest" then
+        version = registry["dist-tags"].latest
+    end
+
+    local release = registry.versions[version]
+    assert(release, `Unknown {packageName} release: {version}`)
+
+    local temp = process.env.TMPDIR or process.env.TEMP or "/tmp"
+    local timestamp = datetime.now().unixTimestampMillis
+    local dir = `{temp}/atlas-icons-{timestamp}-{math.random(1, 1000000000)}`
+    fs.writeDir(dir)
+
+    local ok, packageData = pcall(function()
+        -- Bun uses this manifest instead of the project's package.json.
+        fs.writeFile(`{dir}/package.json`, '{"private":true}')
+
+        local install = process.exec("bun", {
+            "add",
+            "--ignore-scripts",
+            "--no-save",
+            "--registry=https://registry.npmjs.org",
+            `{packageName}@{version}`,
+        }, { cwd = dir })
+        assert(install.ok, install.stderr)
+
+        local folder = `{dir}/node_modules/{packageName}`
+        return {
+            version = version,
+            publishedAt = datetime.fromIsoDate(registry.time[version]).unixTimestamp,
+            source = {
+                url = release.dist.tarball,
+                integrity = release.dist.integrity,
+            },
+            license = {
+                spdx = release.license,
+                text = fs.readFile(`{folder}/LICENSE`),
+            },
+            icons = readIcons(folder),
+        }
+    end)
+
+    removeTree(dir)
+    if not ok then
+        error(packageData, 0)
+    end
+
+    return packageData
+end
