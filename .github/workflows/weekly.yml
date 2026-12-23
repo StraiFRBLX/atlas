@@ -47,27 +47,25 @@ jobs:
           name: weekly-${{ matrix.iconset }}
           path: output/review/${{ matrix.iconset }}/
           if-no-files-found: error
-      - name: Prepare the review index for the draft
+      - name: Build the private review viewer
         if: steps.latest.outputs.version != ''
         env:
           REVIEW_ID: ${{ steps.preview.outputs.artifact-id }}
-        run: lune run ci/weekly
+        run: lune run ci/viewer "$ICONSET" "$REVIEW_ID"
       - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         if: steps.latest.outputs.version != ''
         with:
           base: main
           branch: atlas/icons/${{ matrix.iconset }}
           draft: always-true
-          add-paths: updates/${{ matrix.iconset }}.txt
+          add-paths: updates/${{ matrix.iconset }}/${{ steps.preview.outputs.artifact-id }}/
           commit-message: "chore(${{ matrix.iconset }}): prepare ${{ steps.latest.outputs.version }} for review"
           title: ${{ steps.latest.outputs.title }}
           body: |
-            [Download the proposed sheets and license notices](${{ steps.preview.outputs.artifact-url }}).
-            Check the previews against review.txt and the blacklist. No images have been uploaded by this check.
+            [Review icons in the viewer](${{ github.server_url }}/${{ github.repository }}/blob/atlas/icons/${{ matrix.iconset }}/updates/${{ matrix.iconset }}/${{ steps.preview.outputs.artifact-id }}/1.md)
 
-            A maintainer can approve these exact files by running:
-            ```sh
-            gh workflow run icons.yml --ref main -f iconset=${{ matrix.iconset }} -f review=${{ steps.preview.outputs.artifact-id }} -f upload=true
+            Run the following command to approve:
+            ```shell
+            gh workflow run icons.yml --ref main -f iconset=${{ matrix.iconset }} -f review=${{ steps.preview.outputs.artifact-id }}
             ```
-            After Roblox approves every sheet, the workflow replaces this index with the module and manifest.
             <!-- atlas ${{ steps.latest.outputs.version }} ${{ steps.preview.outputs.artifact-id }} ${{ steps.latest.outputs.fingerprint }} -->

@@ -1,5 +1,5 @@
-name: Process icons
-run-name: ${{ inputs.iconset }} ${{ inputs.version }} by @${{ github.actor }}
+name: Approve icon review
+run-name: Approve ${{ inputs.iconset }} review ${{ inputs.review }} by @${{ github.actor }}
 
 on:
   workflow_dispatch:
@@ -9,58 +9,18 @@ on:
         type: choice
         options: [tabler, solar, iconoven]
         required: true
-      version:
-        description: npm version or latest (ignored for a weekly review)
-        type: string
-        default: latest
-        required: true
       review:
-        description: Approve this weekly artifact ID instead of building a new preview
+        description: Review ID from the current draft pull request
         type: string
-      upload:
-        description: Upload the reviewed sheets (requires maintainer approval)
-        type: boolean
-        default: false
-
-permissions:
-  contents: read
-  actions: read
+        required: true
 
 concurrency:
   group: icons-${{ inputs.iconset }}
   cancel-in-progress: false
 
 jobs:
-  process:
-    if: inputs.review == ''
-    runs-on: ubuntu-latest
-    env:
-      ICONSET: ${{ inputs.iconset }}
-      VERSION: ${{ inputs.version }}
-    outputs:
-      artifact: ${{ steps.review.outputs.artifact-id }}
-      url: ${{ steps.review.outputs.artifact-url }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: oven-sh/setup-bun@v2
-      - uses: ./.github/actions/tools
-      - name: Fetch and process the catalog
-        run: lune run ci/process "$ICONSET" "$VERSION"
-      - uses: actions/upload-artifact@v6
-        id: review
-        with:
-          name: review-${{ inputs.iconset }}-${{ github.run_attempt }}
-          path: output/review/${{ inputs.iconset }}/
-          if-no-files-found: error
-
   upload:
-    needs: process
-    # GitHub keeps approval history across reruns. Require a new dispatch for a new upload.
-    if: >-
-      !cancelled() && inputs.upload && github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
-      (needs.process.result == 'success' || (needs.process.result == 'skipped' && inputs.review != ''))
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -68,13 +28,12 @@ jobs:
       pull-requests: read
     env:
       ICONSET: ${{ inputs.iconset }}
-    environment:
-      name: roblox-upload
-      url: ${{ needs.process.outputs.url || github.event.repository.html_url }}
+    environment: roblox-upload
     outputs:
       artifact: ${{ steps.export.outputs.artifact-id }}
       version: ${{ steps.upload.outputs.version }}
-      title: ${{ steps.upload.outputs.title }}
+      name: ${{ steps.upload.outputs.name }}
+      url: ${{ steps.export.outputs.artifact-url }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -89,8 +48,8 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ steps.approval.outputs.run || github.run_id }}
-          artifact-ids: ${{ steps.approval.outputs.artifact || needs.process.outputs.artifact }}
+          run-id: ${{ steps.approval.outputs.run }}
+          artifact-ids: ${{ steps.approval.outputs.artifact }}
           merge-multiple: true
           path: review
       - name: Find the last upload receipts
@@ -130,7 +89,6 @@ jobs:
 
   pull-request:
     needs: upload
-    if: ${{ !cancelled() && needs.upload.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -153,10 +111,11 @@ jobs:
             src/${{ inputs.iconset }}.luau
             manifests/${{ inputs.iconset }}.json
           commit-message: "chore(${{ inputs.iconset }}): update to ${{ needs.upload.outputs.version }}"
-          title: ${{ needs.upload.outputs.title }}
+          title: Update ${{ needs.upload.outputs.name }} to ${{ needs.upload.outputs.version }}
           body: |
-            Updates the ${{ inputs.iconset }} module and its slot manifest.
-            [View the approved release](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            Updates ${{ needs.upload.outputs.name }} to ${{ needs.upload.outputs.version }}.
+
+            [View the approved release.](${{ needs.upload.outputs.url }})
             <!-- atlas ${{ needs.upload.outputs.version }} 0 approved -->
       - name: Mark the approved update ready for review
         if: steps.pr.outputs.pull-request-number != ''

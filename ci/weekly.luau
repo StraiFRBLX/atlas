@@ -17,13 +17,6 @@ local sets = require("./sets")
 
 local set = assert(process.env.ICONSET)
 local info = sets[set]
-local reviewId = process.env.REVIEW_ID
-if reviewId then
-    local index = fs.readFile(`output/review/{set}/review.txt`)
-    fs.writeDir("updates")
-    fs.writeFile(`updates/{set}.txt`, `{index}\nReview ID: {reviewId}\n`)
-    return
-end
 
 local response = net.request(`https://registry.npmjs.org/{info.package}/latest`)
 assert(response.ok, `npm registry: HTTP {response.statusCode}`)
@@ -38,7 +31,8 @@ if base ~= "" and serde.decode("json", base).version == version then
 end
 
 local blacklist = fs.readFile(`iconsets/{set}_blacklist.json`)
-local fingerprint = serde.hash("sha256", base .. blacklist)
+-- Refresh drafts made before the viewer, even if their npm version hasn't changed.
+local fingerprint = serde.hash("sha256", "viewer-v1:" .. base .. blacklist)
 local proposal = github.proposal(set)
 if proposal and proposal.version == version then
     if proposal.artifact == "0" then

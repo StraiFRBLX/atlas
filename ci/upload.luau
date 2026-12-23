@@ -113,5 +113,5 @@ generate(catalog, manifest)
 
 if env.GITHUB_OUTPUT then
     local github = require("./github")
-    github.output({ version = catalog.version, title = `Update {sets[set].fullName} to {catalog.version}` })
+    github.output({ version = catalog.version, name = sets[set].fullName })
 end
