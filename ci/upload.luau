@@ -14,9 +14,49 @@ Uploads changed sheets from review/ and writes the approved release to release/.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
+local task = require("@lune/task")
 
 local assets = require("./assets")
 local generate = require("./generate")
+
+local concurrency = 6
+
+local function parallel(count: number, work: (number) -> ())
+    if count == 0 then
+        return
+    end
+
+    local caller = coroutine.running()
+    local remaining = math.min(count, concurrency)
+    local nextIndex = 1
+    local failure: string? = nil
+
+    local function worker()
+        while not failure and nextIndex <= count do
+            -- Claim the index before the first operation that can yield.
+            local index = nextIndex
+            nextIndex += 1
+            local ok, message = pcall(work, index)
+            if not ok then
+                failure = failure or tostring(message)
+            end
+        end
+
+        -- Let in-flight uploads save their receipts even if another worker failed.
+        remaining -= 1
+        if remaining == 0 then
+            task.defer(caller)
+        end
+    end
+
+    for _ = 1, remaining do
+        task.defer(worker)
+    end
+    coroutine.yield()
+    if failure then
+        error(failure, 0)
+    end
+end
 
 local env = process.env
 assert(env.GITHUB_ACTIONS == "true" and env.ATLAS_APPROVED == "true", "Maintainer approval required")
@@ -33,17 +73,30 @@ for number, sheet in manifest.sheets do
     assert(serde.hash("sha256", png) == sheet.hash, `Sheet {number} changed after review`)
 end
 
-for number, sheet in manifest.sheets do
-    if sheet.id then
-        continue
+fs.writeDir("progress")
+parallel(#manifest.sheets, function(number)
+    local sheet = manifest.sheets[number]
+    if not sheet.id then
+        assets.submit(key, user, set, number, sheet, fs.readFile(`review/{number}.png`))
     end
+end)
 
-    assets.submit(key, user, set, number, sheet, fs.readFile(`review/{number}.png`))
-end
-
--- An upload can finish before moderation does. Recheck reused images too.
-for _, sheet in manifest.sheets do
-    assets.awaitApproval(key, sheet.id)
+-- Poll in rounds so a slow review never occupies a worker between requests.
+local pending = manifest.sheets
+for attempt = 1, 60 do
+    local reviewing = {}
+    parallel(#pending, function(index)
+        local sheet = pending[index]
+        if not assets.isApproved(key, sheet.id) then
+            table.insert(reviewing, sheet)
+        end
+    end)
+    if #reviewing == 0 then
+        break
+    end
+    assert(attempt < 60, `{#reviewing} images still await moderation, including {reviewing[1].id}`)
+    pending = reviewing
+    task.wait(10)
 end
 
 generate(catalog, manifest)
