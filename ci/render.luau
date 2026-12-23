@@ -3,8 +3,8 @@
 --[[
 render.luau
 
-Each sheet has two versions. Roblox uses a white mask so callers can tint the
-icons with ImageColor3. The review copy uses a dark background for contrast.
+Roblox uses a white mask so callers can tint the icons with ImageColor3.
+The review viewer and the upload job share the same optimized PNG.
 --]]
 
 local fs = require("@lune/fs")
@@ -35,16 +35,13 @@ return function(path: string, icons: {string}, width: number, grid: { [string]: 
     assert(result.ok, result.stderr)
     local pixels = png.decode(result.stdout, width, true)
     local mask = buffer.create(width * (width * 2 + 1))
-    local preview = buffer.create(width * (width + 1))
     local visible = {}
 
-    -- Each row starts with a filter byte. The input has four bytes per pixel,
-    -- the white mask has two, and the grayscale preview has one.
+    -- Each row starts with a filter byte. RGBA uses four bytes per pixel, the mask two.
     for y = 0, width - 1 do
         local row = y // size * grid.columns
         local input = y * (width * 4 + 1)
         local output = y * (width * 2 + 1)
-        local background = y * (width + 1)
         for x = 0, width - 1 do
             local alpha = buffer.readu8(pixels, input + x * 4 + 4)
             if alpha > 0 then
@@ -53,7 +50,6 @@ return function(path: string, icons: {string}, width: number, grid: { [string]: 
             -- White under transparent pixels prevents dark edges when Roblox scales the image.
             buffer.writeu8(mask, output + x * 2 + 1, 255)
             buffer.writeu8(mask, output + x * 2 + 2, alpha)
-            buffer.writeu8(preview, background + x + 1, 24 + alpha * 231 // 255)
         end
     end
     for index, svg in icons do
@@ -61,12 +57,11 @@ return function(path: string, icons: {string}, width: number, grid: { [string]: 
     end
 
     local file = `{path}.png`
-    fs.writeFile(file, png.encode(width, mask, true))
+    fs.writeFile(file, png.encode(width, mask))
     -- Never use --alpha here. It can discard the white under transparent pixels.
     -- Keep the color type and bit depth for the byte comparison below.
     local optimized = process.exec("oxipng", { "-o", "3", "--nc", "--nb", file })
     assert(optimized.ok, optimized.stderr)
     local decoded = png.decode(fs.readFile(file), width, false)
     assert(buffer.tostring(decoded) == buffer.tostring(mask), `Optimization changed pixels in {file}`)
-    fs.writeFile(`{path}.preview.png`, png.encode(width, preview, false))
 end

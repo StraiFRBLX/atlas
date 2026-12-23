@@ -90,6 +90,5 @@ print(`{set} {catalog.version}: {count} sheets in {folder}`)
 local summary = process.env.GITHUB_STEP_SUMMARY
 if summary then
     local counts = `Review {set} {catalog.version}: {changed} of {count} sheets need uploading.`
-    local instructions = "Check the previews against review.txt, the blacklist and the license in catalog.json before approving."
-    fs.writeFile(summary, `{counts}\n\n{instructions}\n`)
+    fs.writeFile(summary, `{counts}\n`)
 end

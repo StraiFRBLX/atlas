@@ -34,8 +34,8 @@ end
 
 -- Each row starts with a zero filter byte. Grayscale plus alpha keeps the
 -- transparent pixels white without storing three identical color channels.
-function png.encode(width: number, rows: buffer, alpha: boolean): string
-    local header = string.pack(">I4I4BBBBB", width, width, 8, if alpha then 4 else 0, 0, 0, 0)
+function png.encode(width: number, rows: buffer): string
+    local header = string.pack(">I4I4BBBBB", width, width, 8, 4, 0, 0, 0)
     return signature .. chunk("IHDR", header) .. chunk("IDAT", serde.compress("zlib", rows)) .. chunk("IEND", "")
 end
 
