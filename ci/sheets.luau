@@ -13,7 +13,7 @@ local serde = require("@lune/serde")
 local render = require("./render")
 
 local width = 1024
-local size = 128
+local size = 64
 local columns = width // size
 local capacity = columns * columns
 
