@@ -65,6 +65,8 @@ jobs:
     environment:
       name: roblox-upload
       url: ${{ needs.process.outputs.url }}
+    outputs:
+      artifact: ${{ steps.export.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -82,6 +84,7 @@ jobs:
       - name: Upload changed images and check Roblox moderation
         run: lune run ci/upload
         env:
+          ICONSET: ${{ inputs.iconset }}
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
           ROBLOX_USER_ID: ${{ vars.ROBLOX_USER_ID }}
       - name: Save upload receipts if the run stops
@@ -92,7 +95,38 @@ jobs:
           path: progress/
           if-no-files-found: ignore
       - uses: actions/upload-artifact@v6
+        id: export
         with:
           name: atlas-${{ inputs.iconset }}
-          path: release/
+          path: |
+            src/${{ inputs.iconset }}.luau
+            manifests/${{ inputs.iconset }}.json
           if-no-files-found: error
+
+  pull-request:
+    needs: upload
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          artifact-ids: ${{ needs.upload.outputs.artifact }}
+          merge-multiple: true
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          base: main
+          branch: atlas/icons/${{ inputs.iconset }}
+          add-paths: |
+            src/${{ inputs.iconset }}.luau
+            manifests/${{ inputs.iconset }}.json
+          commit-message: "chore(${{ inputs.iconset }}): update approved icon sheets"
+          title: "chore(${{ inputs.iconset }}): update approved icon sheets"
+          body: |
+            Updates the ${{ inputs.iconset }} module and its slot manifest.
+            [View the reviewed sheets and generated files](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})

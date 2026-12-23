@@ -8,7 +8,7 @@ image IDs before moderation finishes, so an ID alone doesn't qualify a sheet for
 
 USAGE:
 > lune run ci/upload
-Uploads changed sheets from review/ and writes the approved release to release/.
+Updates src/<set>.luau and manifests/<set>.json after every sheet passes moderation.
 --]]
 
 local fs = require("@lune/fs")
@@ -18,6 +18,7 @@ local task = require("@lune/task")
 
 local assets = require("./assets")
 local generate = require("./generate")
+local sets = require("./sets")
 
 local concurrency = 6
 
@@ -65,6 +66,8 @@ local key = assert(env.ROBLOX_API_KEY, "Missing ROBLOX_API_KEY")
 local catalog = serde.decode("json", fs.readFile("review/catalog.json"))
 local manifest = serde.decode("json", fs.readFile("review/manifest.json"))
 local set = catalog.set
+assert(sets[set], `Unknown iconset: {set}`)
+assert(not env.ICONSET or env.ICONSET == set, "Reviewed catalog does not match the requested iconset")
 
 -- Verify the complete reviewed set before creating any assets.
 for number, sheet in manifest.sheets do
