@@ -1,2 +1,7 @@
 packages/
 output/
+.env
+.env.*
+/review/
+/release/
+/progress/
