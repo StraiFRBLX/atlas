@@ -64,7 +64,7 @@ return function(path: string, icons: {string}, width: number, grid: { [string]: 
     fs.writeFile(file, png.encode(width, mask, true))
     -- Never use --alpha here. It can discard the white under transparent pixels.
     -- Keep the color type and bit depth for the byte comparison below.
-    local optimized = process.exec("oxipng", { "-o", "max", "--zopfli", "--nc", "--nb", file })
+    local optimized = process.exec("oxipng", { "-o", "3", "--nc", "--nb", file })
     assert(optimized.ok, optimized.stderr)
     local decoded = png.decode(fs.readFile(file), width, false)
     assert(buffer.tostring(decoded) == buffer.tostring(mask), `Optimization changed pixels in {file}`)
