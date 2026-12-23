@@ -18,11 +18,12 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 local stdio = require("@lune/stdio")
 
+local sets = require("../ci/sets")
 local loadBlacklist = require("../tools/blacklist")
 local loadPackage = require("../tools/npm")
 
 local excluded = loadBlacklist(debug.info(1, "s"))
-local catalog = loadPackage("@solar-icons/static", process.args[1], function(folder)
+local catalog = loadPackage(sets.solar.package, process.args[1], function(folder)
     local dist = `{folder}/dist`
     local records = serde.decode("json", fs.readFile(`{dist}/metadata-descriptions.json`))
     local styleNames = fs.readDir(`{dist}/icons`)

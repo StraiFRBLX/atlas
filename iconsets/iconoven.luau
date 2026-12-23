@@ -17,11 +17,12 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 local stdio = require("@lune/stdio")
 
+local sets = require("../ci/sets")
 local loadBlacklist = require("../tools/blacklist")
 local loadPackage = require("../tools/npm")
 
 local excluded = loadBlacklist(debug.info(1, "s"))
-local catalog = loadPackage("@iconoven/svg", process.args[1], function(folder)
+local catalog = loadPackage(sets.iconoven.package, process.args[1], function(folder)
     local index = serde.decode("json", fs.readFile(`{folder}/icons.json`))
     local icons = {}
 

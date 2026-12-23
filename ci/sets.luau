@@ -4,20 +4,20 @@
 sets.luau
 
 The module filename and Roblox image title use the short set name.
-The full name and project URL identify the original artwork.
+The weekly check follows each package's latest npm release.
 --]]
 
 return {
     tabler = {
         fullName = "Tabler Icons",
-        url = "https://github.com/tabler/tabler-icons",
+        package = "@tabler/icons",
     },
     iconoven = {
         fullName = "IconOven Icons",
-        url = "https://iconoven.com",
+        package = "@iconoven/svg",
     },
     solar = {
         fullName = "Solar Icons",
-        url = "https://github.com/saoudi-h/solar-icons",
+        package = "@solar-icons/static",
     },
 }

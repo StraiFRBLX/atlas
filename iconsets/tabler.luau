@@ -17,10 +17,11 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 local stdio = require("@lune/stdio")
 
+local sets = require("../ci/sets")
 local loadBlacklist = require("../tools/blacklist")
 local loadPackage = require("../tools/npm")
 
-local catalog = loadPackage("@tabler/icons", process.args[1], function(folder)
+local catalog = loadPackage(sets.tabler.package, process.args[1], function(folder)
     local records = serde.decode("json", fs.readFile(`{folder}/icons.json`))
     local excluded = loadBlacklist(debug.info(1, "s"))
 
