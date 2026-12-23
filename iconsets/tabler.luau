@@ -3,34 +3,30 @@
 --[[
 tabler.luau
 
-Handles preparation and handover to the rest of the CI process.
-Iconset: https://github.com/tabler/tabler-icons
+Tabler offers a filled variant for only some icons. The catalog follows the
+style list for each icon and excludes the entire Brand category.
+Source: https://github.com/tabler/tabler-icons
 
-Certain icons are excluded in order to align with the
-Roblox Terms of Service & Community Standards.
-
-Usage:
-    lune run iconsets/tabler.luau <"version"|latest> > output/tabler.json
-    -> Creates a `tabler.json` file in the untracked output directory of the project.
-]]
+USAGE:
+> lune run iconsets/tabler latest > output/tabler.json
+Saves the latest Tabler SVGs with their categories, search tags and license.
+--]]
 
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 local stdio = require("@lune/stdio")
 
+local loadBlacklist = require("../tools/blacklist")
 local loadPackage = require("../tools/npm")
 
 local catalog = loadPackage("@tabler/icons", process.args[1], function(folder)
     local records = serde.decode("json", fs.readFile(`{folder}/icons.json`))
-    local blacklist = fs.readFile(debug.info(1, "s") .. "_blacklist.json")
-    for _, name in serde.decode("json", blacklist) do
-        records[name] = nil
-    end
+    local excluded = loadBlacklist(debug.info(1, "s"))
 
     local icons = {}
     for name, record in records do
-        if record.category == "Brand" then
+        if excluded[name] or record.category == "Brand" then
             continue
         end
 

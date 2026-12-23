@@ -1,3 +1,11 @@
+--[[
+npm.luau
+
+Each iconset reader gets a temporary copy of the requested npm release.
+The catalog records the resolved version, tarball URL and integrity hash even
+when the caller requests latest.
+--]]
+
 local datetime = require("@lune/datetime")
 local fs = require("@lune/fs")
 local net = require("@lune/net")
@@ -34,6 +42,7 @@ return function(packageName: string, requested: string, readIcons: (string) -> a
     local dir = `{temp}/atlas-icons-{timestamp}-{math.random(1, 1000000000)}`
     fs.writeDir(dir)
 
+    -- Keep cleanup outside the protected call so a failed install or SVG read leaves no files behind.
     local ok, catalog = pcall(function()
         -- Bun uses this manifest instead of the project's package.json.
         fs.writeFile(`{dir}/package.json`, '{"private":true}')

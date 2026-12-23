@@ -3,16 +3,14 @@
 --[[
 solar.luau
 
-Handles preparation and handover to the rest of the CI process.
-Iconset: https://github.com/saoudi-h/solar-icons
+Solar combines the original CC BY 4.0 artwork with new drawings under the MIT
+license. Each icon keeps its own attribution across all styles.
+Source: https://github.com/saoudi-h/solar-icons
 
-Certain icons are excluded in order to align with the
-Roblox Terms of Service & Community Standards.
-
-Usage:
-    lune run iconsets/solar.luau <"version"|latest> > output/solar.json
-    -> Creates a `solar.json` file in the untracked output directory of the project.
-]]
+USAGE:
+> lune run iconsets/solar latest > output/solar.json
+Saves the latest Solar catalog with both licenses and the third-party notice.
+--]]
 
 local fs = require("@lune/fs")
 local net = require("@lune/net")
@@ -20,15 +18,10 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 local stdio = require("@lune/stdio")
 
+local loadBlacklist = require("../tools/blacklist")
 local loadPackage = require("../tools/npm")
 
-local scriptPath = debug.info(1, "s")
-local blacklist = fs.readFile(`{scriptPath}_blacklist.json`)
-local excluded = {}
-for _, name in serde.decode("json", blacklist) do
-    excluded[name] = true
-end
-
+local excluded = loadBlacklist(debug.info(1, "s"))
 local catalog = loadPackage("@solar-icons/static", process.args[1], function(folder)
     local dist = `{folder}/dist`
     local records = serde.decode("json", fs.readFile(`{dist}/metadata-descriptions.json`))
