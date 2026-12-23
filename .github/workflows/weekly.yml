@@ -1,0 +1,73 @@
+name: Check icon releases
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        iconset: [tabler, solar, iconoven]
+    concurrency:
+      group: icons-${{ matrix.iconset }}
+      cancel-in-progress: false
+    env:
+      ICONSET: ${{ matrix.iconset }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/tools
+      - name: Compare npm with main and the open pull request
+        id: latest
+        run: lune run ci/weekly
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: oven-sh/setup-bun@v2
+        if: steps.latest.outputs.version != ''
+      - name: Build the proposed version
+        if: steps.latest.outputs.version != ''
+        env:
+          VERSION: ${{ steps.latest.outputs.version }}
+        run: lune run ci/process "$ICONSET" "$VERSION"
+      - uses: actions/upload-artifact@v6
+        if: steps.latest.outputs.version != ''
+        id: preview
+        with:
+          name: weekly-${{ matrix.iconset }}
+          path: output/review/${{ matrix.iconset }}/
+          if-no-files-found: error
+      - name: Prepare the review index for the draft
+        if: steps.latest.outputs.version != ''
+        env:
+          REVIEW_ID: ${{ steps.preview.outputs.artifact-id }}
+        run: lune run ci/weekly
+      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        if: steps.latest.outputs.version != ''
+        with:
+          base: main
+          branch: atlas/icons/${{ matrix.iconset }}
+          draft: always-true
+          add-paths: updates/${{ matrix.iconset }}.txt
+          commit-message: "chore(${{ matrix.iconset }}): prepare ${{ steps.latest.outputs.version }} for review"
+          title: ${{ steps.latest.outputs.title }}
+          body: |
+            [Download the proposed sheets and license notices](${{ steps.preview.outputs.artifact-url }}).
+            Check the previews against review.txt and the blacklist. No images have been uploaded by this check.
+
+            A maintainer can approve these exact files by running:
+            ```sh
+            gh workflow run icons.yml --ref main -f iconset=${{ matrix.iconset }} -f review=${{ steps.preview.outputs.artifact-id }} -f upload=true
+            ```
+            After Roblox approves every sheet, the workflow replaces this index with the module and manifest.
+            <!-- atlas ${{ steps.latest.outputs.version }} ${{ steps.preview.outputs.artifact-id }} ${{ steps.latest.outputs.fingerprint }} -->

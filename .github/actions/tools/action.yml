@@ -1,0 +1,12 @@
+name: Install Atlas tools
+description: Check the Ember binary and install the locked tool versions.
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        curl -fsSL https://github.com/ember-luau/ember/releases/download/v1.1.0/embr-linux-x86_64 -o "$RUNNER_TEMP/embr"
+        echo "a7ed6bd3da18bff44e67de8686c2c0b066aff2d32081af93f8de7c2f2a7982f5  $RUNNER_TEMP/embr" | sha256sum -c -
+        chmod +x "$RUNNER_TEMP/embr"
+        "$RUNNER_TEMP/embr" install --locked
+        echo "$HOME/.ember/bin" >> "$GITHUB_PATH"

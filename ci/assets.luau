@@ -93,10 +93,12 @@ function assets.submit(key: string, user: string, set: string, number: number, s
     local receipt = `progress/{title}.json`
     local record
     if fs.isFile(receipt) then
-        record = serde.decode("json", fs.readFile(receipt))
-        assert(record.hash == sheet.hash and record.user == user and record.description == description,
-            `Receipt for {title} belongs to a different upload`)
-    else
+        local saved = serde.decode("json", fs.readFile(receipt))
+        if saved.hash == sheet.hash and saved.user == user and saved.description == description then
+            record = saved
+        end
+    end
+    if not record then
         local metadata = {
             assetType = "Image",
             displayName = title,

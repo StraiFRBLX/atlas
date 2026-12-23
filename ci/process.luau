@@ -27,6 +27,7 @@ local function readCatalog(version: string?)
     end
 
     assert(input:match("^[%w_-]+$"), "Invalid iconset name")
+    assert(version == "latest" or version:match("^%d+%.%d+%.%d+[%w%.%+%-]*$"), "Expected latest or an exact npm version")
     local result = process.exec("lune", { "run", `iconsets/{input}.luau`, version })
     assert(result.ok, result.stderr)
     return result.stdout
@@ -38,7 +39,8 @@ assert(set:match("^[%w_-]+$"), "Invalid iconset name")
 
 local folder = `output/review/{set}`
 local manifest = `manifests/{set}.json`
-local previous = if fs.isFile(manifest) then serde.decode("json", fs.readFile(manifest)) else {}
+local previousSource = if fs.isFile(manifest) then fs.readFile(manifest) else ""
+local previous = if previousSource ~= "" then serde.decode("json", previousSource) else {}
 local slots = previous.slots or {}
 local previousSheets = previous.sheets or {}
 
@@ -76,7 +78,13 @@ end
 
 fs.writeFile(`{folder}/review.txt`, table.concat(review, "\n"))
 fs.writeFile(`{folder}/catalog.json`, serde.encode("json", catalog, true))
-fs.writeFile(`{folder}/manifest.json`, serde.encode("json", { slots = slots, sheets = manifestSheets }, true))
+local reviewState = {
+    slots = slots,
+    sheets = manifestSheets,
+    base = serde.hash("sha256", previousSource),
+    blacklist = serde.hash("sha256", fs.readFile(`iconsets/{set}_blacklist.json`)),
+}
+fs.writeFile(`{folder}/manifest.json`, serde.encode("json", reviewState, true))
 print(`{set} {catalog.version}: {count} sheets in {folder}`)
 
 local summary = process.env.GITHUB_STEP_SUMMARY

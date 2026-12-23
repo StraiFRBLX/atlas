@@ -10,11 +10,15 @@ on:
         options: [tabler, solar, iconoven]
         required: true
       version:
-        description: npm version or latest
+        description: npm version or latest (ignored for a weekly review)
         type: string
+        default: latest
         required: true
+      review:
+        description: Approve this weekly artifact ID instead of building a new preview
+        type: string
       upload:
-        description: Request maintainer approval to upload the reviewed sheets
+        description: Upload the reviewed sheets (requires maintainer approval)
         type: boolean
         default: false
 
@@ -28,6 +32,7 @@ concurrency:
 
 jobs:
   process:
+    if: inputs.review == ''
     runs-on: ubuntu-latest
     env:
       ICONSET: ${{ inputs.iconset }}
@@ -40,14 +45,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
-      - &tools
-        name: Install Ember tools
-        run: |
-          curl -fsSL https://github.com/ember-luau/ember/releases/download/v1.1.0/embr-linux-x86_64 -o "$RUNNER_TEMP/embr"
-          echo "a7ed6bd3da18bff44e67de8686c2c0b066aff2d32081af93f8de7c2f2a7982f5  $RUNNER_TEMP/embr" | sha256sum -c -
-          chmod +x "$RUNNER_TEMP/embr"
-          "$RUNNER_TEMP/embr" install --locked
-          echo "$HOME/.ember/bin" >> "$GITHUB_PATH"
+      - uses: ./.github/actions/tools
       - name: Fetch and process the catalog
         run: lune run ci/process "$ICONSET" "$VERSION"
       - uses: actions/upload-artifact@v6
@@ -60,35 +58,62 @@ jobs:
   upload:
     needs: process
     # GitHub keeps approval history across reruns. Require a new dispatch for a new upload.
-    if: inputs.upload && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    if: >-
+      !cancelled() && inputs.upload && github.ref == 'refs/heads/main' && github.run_attempt == 1 &&
+      (needs.process.result == 'success' || (needs.process.result == 'skipped' && inputs.review != ''))
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+    env:
+      ICONSET: ${{ inputs.iconset }}
     environment:
       name: roblox-upload
-      url: ${{ needs.process.outputs.url }}
+      url: ${{ needs.process.outputs.url || github.event.repository.html_url }}
     outputs:
       artifact: ${{ steps.export.outputs.artifact-id }}
+      version: ${{ steps.upload.outputs.version }}
+      title: ${{ steps.upload.outputs.title }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - *tools
+      - uses: ./.github/actions/tools
       - name: Verify the maintainer's approval
+        id: approval
         run: lune run ci/approve
         env:
           GH_TOKEN: ${{ github.token }}
+          REVIEW_ID: ${{ inputs.review }}
       - uses: actions/download-artifact@v7
         with:
-          artifact-ids: ${{ needs.process.outputs.artifact }}
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.approval.outputs.run || github.run_id }}
+          artifact-ids: ${{ steps.approval.outputs.artifact || needs.process.outputs.artifact }}
           merge-multiple: true
           path: review
+      - name: Find the last upload receipts
+        id: receipts
+        run: lune run ci/receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v7
+        if: steps.receipts.outputs.artifact != ''
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.receipts.outputs.run }}
+          artifact-ids: ${{ steps.receipts.outputs.artifact }}
+          merge-multiple: true
+          path: progress
       - name: Upload changed images and check Roblox moderation
+        id: upload
         run: lune run ci/upload
         env:
-          ICONSET: ${{ inputs.iconset }}
           ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
           ROBLOX_USER_ID: ${{ vars.ROBLOX_USER_ID }}
-      - name: Save upload receipts if the run stops
-        if: failure() || cancelled()
+      - name: Preserve receipts for retries and unmerged updates
+        if: always() && steps.upload.outcome != 'skipped'
         uses: actions/upload-artifact@v6
         with:
           name: receipts-${{ inputs.iconset }}
@@ -105,6 +130,7 @@ jobs:
 
   pull-request:
     needs: upload
+    if: ${{ !cancelled() && needs.upload.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -119,14 +145,25 @@ jobs:
           artifact-ids: ${{ needs.upload.outputs.artifact }}
           merge-multiple: true
       - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        id: pr
         with:
           base: main
           branch: atlas/icons/${{ inputs.iconset }}
           add-paths: |
             src/${{ inputs.iconset }}.luau
             manifests/${{ inputs.iconset }}.json
-          commit-message: "chore(${{ inputs.iconset }}): update approved icon sheets"
-          title: "chore(${{ inputs.iconset }}): update approved icon sheets"
+          commit-message: "chore(${{ inputs.iconset }}): update to ${{ needs.upload.outputs.version }}"
+          title: ${{ needs.upload.outputs.title }}
           body: |
             Updates the ${{ inputs.iconset }} module and its slot manifest.
-            [View the reviewed sheets and generated files](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            [View the approved release](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})
+            <!-- atlas ${{ needs.upload.outputs.version }} 0 approved -->
+      - name: Mark the approved update ready for review
+        if: steps.pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.pr.outputs.pull-request-number }}
+        run: |
+          if [ "$(gh pr view "$PR" --json isDraft --jq .isDraft)" = true ]; then
+            gh pr ready "$PR"
+          fi

@@ -3,58 +3,54 @@
 --[[
 approve.luau
 
-GitHub can start a deployment without a review. Atlas requires a recorded
-approval from a maintainer or administrator for the roblox-upload environment.
+A maintainer can approve a weekly preview by dispatching its exact artifact ID.
+Fresh manual builds still require a review of the roblox-upload deployment.
 
 USAGE:
 > lune run ci/approve
-Sets ATLAS_APPROVED for the upload step if the review qualifies.
+Sets ATLAS_APPROVED for the upload step once the maintainer and review match.
 --]]
 
 local fs = require("@lune/fs")
-local net = require("@lune/net")
 local process = require("@lune/process")
-local serde = require("@lune/serde")
+local github = require("./github")
 
 local env = process.env
-local token = assert(env.GH_TOKEN, "Missing GitHub token")
-local function github(path: string)
-    local response = net.request({
-        url = `https://api.github.com/repos/{env.GITHUB_REPOSITORY}/{path}`,
-        headers = {
-            Authorization = `Bearer {token}`,
-            ["User-Agent"] = "Atlas",
-        },
-    })
-    assert(response.ok, `GitHub {path}: HTTP {response.statusCode}`)
-    return serde.decode("json", response.body)
+local function maintainer(login: string): boolean
+    local role = github.get(`collaborators/{login}/permission`).role_name
+    return role == "admin" or role == "maintain"
 end
 
-local function approvedUpload(review: any): boolean
-    if review.state ~= "approved" then
-        return false
-    end
-    for _, environment in review.environments do
-        if environment.name == "roblox-upload" then
-            return true
+local function deploymentReviewer(): string
+    for _, review in github.get(`actions/runs/{env.GITHUB_RUN_ID}/approvals`) do
+        if review.state ~= "approved" then
+            continue
+        end
+        for _, environment in review.environments do
+            if environment.name == "roblox-upload" and maintainer(review.user.login) then
+                return review.user.login
+            end
         end
     end
-    return false
+    error("The roblox-upload environment requires approval by a maintainer or administrator.")
 end
 
-local reviews = github(`actions/runs/{env.GITHUB_RUN_ID}/approvals`)
-for _, review in reviews do
-    if not approvedUpload(review) then
-        continue
-    end
+local function weeklyReviewer(id: string): string
+    assert(env.GITHUB_EVENT_NAME == "workflow_dispatch" and env.GITHUB_REF == "refs/heads/main"
+        and env.GITHUB_RUN_ATTEMPT == "1", "Start a fresh approval from main")
+    assert(id:match("^%d+$") and maintainer(env.GITHUB_ACTOR), "A maintainer must supply a numeric review ID")
+    local proposal = github.proposal(env.ICONSET)
+    assert(proposal and proposal.artifact == id, "Review the current proposal before uploading")
 
-    local reviewer = review.user.login
-    local role = github(`collaborators/{reviewer}/permission`).role_name
-    if role == "admin" or role == "maintain" then
-        print(`Approved by {reviewer}`)
-        fs.writeFile(env.GITHUB_ENV, "ATLAS_APPROVED=true\n")
-        return
-    end
+    local artifact = github.get(`actions/artifacts/{id}`)
+    assert(not artifact.expired and artifact.name == `weekly-{env.ICONSET}`, "Missing or expired weekly preview")
+    local run = artifact.workflow_run.id
+    assert(github.trustedRun(run, "weekly"), "Unexpected preview origin")
+    github.output({ artifact = id, run = tostring(run) })
+    return env.GITHUB_ACTOR
 end
 
-error("The roblox-upload environment requires approval by a maintainer or administrator.")
+local id = env.REVIEW_ID or ""
+local reviewer = if id == "" then deploymentReviewer() else weeklyReviewer(id)
+print(`Approved by {reviewer}`)
+fs.writeFile(env.GITHUB_ENV, "ATLAS_APPROVED=true\n")

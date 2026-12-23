@@ -69,6 +69,13 @@ local set = catalog.set
 assert(sets[set], `Unknown iconset: {set}`)
 assert(not env.ICONSET or env.ICONSET == set, "Reviewed catalog does not match the requested iconset")
 
+-- A weekly proposal may have waited while another release or exclusion landed.
+local previous = `manifests/{set}.json`
+local base = if fs.isFile(previous) then fs.readFile(previous) else ""
+local blacklist = fs.readFile(`iconsets/{set}_blacklist.json`)
+assert(serde.hash("sha256", base) == manifest.base, "The slot manifest changed. Rebuild the review.")
+assert(serde.hash("sha256", blacklist) == manifest.blacklist, "The blacklist changed. Rebuild the review.")
+
 -- Verify the complete reviewed set before creating any assets.
 for number, sheet in manifest.sheets do
     assert(sheet.spdx, `Missing license for sheet {number}. Rebuild the review files.`)
@@ -103,3 +110,8 @@ for attempt = 1, 60 do
 end
 
 generate(catalog, manifest)
+
+if env.GITHUB_OUTPUT then
+    local github = require("./github")
+    github.output({ version = catalog.version, title = `Update {sets[set].fullName} to {catalog.version}` })
+end
