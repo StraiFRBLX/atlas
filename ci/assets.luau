@@ -13,11 +13,7 @@ local net = require("@lune/net")
 local serde = require("@lune/serde")
 local task = require("@lune/task")
 
-local names = {
-    tabler = "Tabler Icons",
-    iconoven = "IconOven Icons",
-    solar = "Solar Icons",
-}
+local sets = require("./sets")
 
 -- All workers share the owner's quota. A rate limit pauses new requests across the batch.
 local resumeAt = 0
@@ -91,7 +87,7 @@ end
 local assets = {}
 
 function assets.submit(key: string, user: string, set: string, number: number, sheet: any, png: string)
-    local fullName = assert(names[set], `Missing iconset name for {set}`)
+    local fullName = sets[set].fullName
     local title = `{set}_{number}`
     local description = `From {fullName}, licensed under {sheet.spdx}`
     local receipt = `progress/{title}.json`
