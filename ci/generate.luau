@@ -38,6 +38,27 @@ local function literal(value: any): string
     return "{" .. table.concat(fields, ", ") .. "}"
 end
 
+-- Keep the attribution and license terms in the module. The build manifest retains
+-- the original notices, including links that don't belong in the Roblox package.
+local function runtimeLicenses(licenses: any)
+    local result = {}
+    for id, original in licenses do
+        local license = table.clone(original)
+        license.source = nil
+        if id == "CC-BY-4.0" then
+            -- The introductory notes and the trademark appendix aren't license terms.
+            license.text = assert(original.text:match("(Creative Commons Attribution 4%.0 International Public License\n.-)\n===+"),
+                "Could not identify the CC BY 4.0 license terms")
+            license.notice = original.notice:gsub("For more details, please visit: [^\n]+\n+", "")
+                :gsub("%[([^%]]+)%]%(https?://[^%)]+%)", "%1")
+        elseif id == "MIT" then
+            license.text = original.text:gsub(" %(see https?://[^%)]+%)", "")
+        end
+        result[id] = license
+    end
+    return result
+end
+
 local function moduleSource(catalog: any, sheets: {string}): string
     local set = catalog.set
     local info = assert(sets[set], `Unknown iconset: {set}`)
@@ -73,9 +94,7 @@ zero-based slot across all sheets. Sheet indices start at one.
         `    author = {literal(catalog.author)},`,
         `    version = {literal(catalog.version)},`,
         `    publishedAt = {literal(catalog.publishedAt)},`,
-        `    source = {literal(info.url)},`,
-        `    package = {literal(catalog.source)},`,
-        `    licenses = {literal(licenses)},`,
+        `    licenses = {literal(runtimeLicenses(licenses))},`,
         '    modifications = "Rasterized as white alpha masks and packed into spritesheets.",',
         `    iconCount = {#icons},`,
         `    variantCount = {variants},`,
@@ -100,8 +119,17 @@ return function(catalog: any, manifest: any)
     end
 
     local source = moduleSource(catalog, sheets)
-    local state = serde.encode("json", manifest, true)
+    local lower = source:lower()
+    assert(not lower:find("https?://") and not lower:find("www%.") and not lower:find("creativecommons%.org"),
+        `Off-site link in {catalog.set} metadata. Review the upstream notices before exporting.`)
     luau.compile(source)
+
+    local release = { slots = manifest.slots, sheets = manifest.sheets }
+    release.version = catalog.version
+    release.publishedAt = catalog.publishedAt
+    release.source = catalog.source
+    release.licenses = catalog.licenses or { [catalog.license.spdx] = catalog.license }
+    local state = serde.encode("json", release, true)
 
     fs.writeDir("src")
     fs.writeDir("manifests")
