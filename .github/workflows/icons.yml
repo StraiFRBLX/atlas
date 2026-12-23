@@ -1,0 +1,98 @@
+name: Process icons
+run-name: ${{ inputs.iconset }} ${{ inputs.version }} by @${{ github.actor }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      iconset:
+        description: Iconset
+        type: choice
+        options: [tabler, solar, iconoven]
+        required: true
+      version:
+        description: npm version or latest
+        type: string
+        required: true
+      upload:
+        description: Request maintainer approval to upload the reviewed sheets
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: icons-${{ inputs.iconset }}
+  cancel-in-progress: false
+
+jobs:
+  process:
+    runs-on: ubuntu-latest
+    env:
+      ICONSET: ${{ inputs.iconset }}
+      VERSION: ${{ inputs.version }}
+    outputs:
+      artifact: ${{ steps.review.outputs.artifact-id }}
+      url: ${{ steps.review.outputs.artifact-url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - &tools
+        name: Install Ember tools
+        run: |
+          curl -fsSL https://github.com/ember-luau/ember/releases/download/v1.1.0/embr-linux-x86_64 -o "$RUNNER_TEMP/embr"
+          echo "a7ed6bd3da18bff44e67de8686c2c0b066aff2d32081af93f8de7c2f2a7982f5  $RUNNER_TEMP/embr" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/embr"
+          "$RUNNER_TEMP/embr" install --locked
+          echo "$HOME/.ember/bin" >> "$GITHUB_PATH"
+      - name: Fetch and process the catalog
+        run: lune run ci/process "$ICONSET" "$VERSION"
+      - uses: actions/upload-artifact@v6
+        id: review
+        with:
+          name: review-${{ inputs.iconset }}-${{ github.run_attempt }}
+          path: output/review/${{ inputs.iconset }}/
+          if-no-files-found: error
+
+  upload:
+    needs: process
+    # GitHub keeps approval history across reruns. Require a new dispatch for a new upload.
+    if: inputs.upload && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    environment:
+      name: roblox-upload
+      url: ${{ needs.process.outputs.url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - *tools
+      - name: Verify the maintainer's approval
+        run: lune run ci/approve
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/download-artifact@v7
+        with:
+          artifact-ids: ${{ needs.process.outputs.artifact }}
+          merge-multiple: true
+          path: review
+      - name: Upload changed images and check Roblox moderation
+        run: lune run ci/upload
+        env:
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
+          ROBLOX_USER_ID: ${{ vars.ROBLOX_USER_ID }}
+      - name: Save upload receipts if the run stops
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@v6
+        with:
+          name: receipts-${{ inputs.iconset }}
+          path: progress/
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v6
+        with:
+          name: atlas-${{ inputs.iconset }}
+          path: release/
+          if-no-files-found: error
