@@ -33,7 +33,7 @@ jobs:
           fi
       - name: Generate the catalogs, autocomplete and Roblox model
         run: embr run model
-      - name: Type-check the Roblox package
+      - name: Type-check the Atlas module
         run: |
           defs="$RUNNER_TEMP/roblox.d.luau"
           curl -fsSL https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.71.0/scripts/globalTypes.d.luau -o "$defs"
@@ -83,28 +83,6 @@ jobs:
           NOTES: ${{ needs.package.outputs.notes }}
         run: embr publish ${NOTES:+--notes "$NOTES"}
 
-  roblox:
-    needs: package
-    if: github.ref_type == 'tag'
-    runs-on: ubuntu-latest
-    environment: release
-    concurrency: atlas-roblox-package
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/tools
-      - uses: actions/download-artifact@v7
-        with:
-          name: atlas
-      - name: Update the existing Roblox package
-        env:
-          ROBLOX_PACKAGE_ID: ${{ vars.ROBLOX_PACKAGE_ID }}
-          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
-        run: |
-          tar -xzf atlas.tar.gz src
-          rojo upload --asset-id "${ROBLOX_PACKAGE_ID:?Missing Roblox package asset ID}" --api-key "${ROBLOX_API_KEY:?Missing Roblox API key}"
-
   github-release:
     needs: package
     if: github.ref_type == 'tag'
@@ -116,7 +94,7 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           name: atlas
-      - name: Release the standalone Roblox model
+      - name: Release the standalone Atlas module
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
