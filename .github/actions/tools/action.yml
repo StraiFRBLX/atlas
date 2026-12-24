@@ -9,4 +9,5 @@ runs:
         echo "a7ed6bd3da18bff44e67de8686c2c0b066aff2d32081af93f8de7c2f2a7982f5  $RUNNER_TEMP/embr" | sha256sum -c -
         chmod +x "$RUNNER_TEMP/embr"
         "$RUNNER_TEMP/embr" install --locked
+        echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
         echo "$HOME/.ember/bin" >> "$GITHUB_PATH"

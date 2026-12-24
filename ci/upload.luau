@@ -8,7 +8,7 @@ image IDs before moderation finishes, so an ID alone doesn't qualify a sheet for
 
 USAGE:
 > lune run ci/upload
-Updates src/<set>.luau and manifests/<set>.json after every sheet passes moderation.
+Updates manifests/<set>.json after every sheet passes moderation.
 --]]
 
 local fs = require("@lune/fs")
@@ -17,7 +17,6 @@ local serde = require("@lune/serde")
 local task = require("@lune/task")
 
 local assets = require("./assets")
-local generate = require("./generate")
 local sets = require("./sets")
 
 local concurrency = 6
@@ -109,7 +108,20 @@ for attempt = 1, 60 do
     task.wait(10)
 end
 
-generate(catalog, manifest)
+-- Slots retain removed variants. Only the reviewed catalog defines active icons.
+local release = {
+    author = catalog.author,
+    version = catalog.version,
+    publishedAt = catalog.publishedAt,
+    source = catalog.source,
+    licenses = catalog.licenses or { [catalog.license.spdx] = catalog.license },
+    grid = catalog.grid,
+    icons = catalog.icons,
+    slots = manifest.slots,
+    sheets = manifest.sheets,
+}
+fs.writeDir("manifests")
+fs.writeFile(previous, serde.encode("json", release, true))
 
 if env.GITHUB_OUTPUT then
     local github = require("./github")

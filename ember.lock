@@ -4,6 +4,12 @@ manifest-hash = "91f33ec6af18297738749a6265fc7f9ca851b71df2792379584074165163e22
 package = []
 
 [[tool]]
+name = "ember:johnnymorganz/luau-lsp"
+version = "1.71.0"
+asset = "luau-lsp-linux-x86_64.zip"
+sha256 = "8da6ed202c577bca5907ba40d43eb8f50c8807f427a866622c8831fdc11418c2"
+
+[[tool]]
 name = "linebender/resvg"
 version = "0.51.0"
 asset = "resvg-linux-x86_64.tar.gz"

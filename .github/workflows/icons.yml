@@ -78,13 +78,13 @@ jobs:
           name: receipts-${{ inputs.iconset }}
           path: progress/
           if-no-files-found: ignore
+      - name: Build the reviewed package
+        run: embr run build
       - uses: actions/upload-artifact@v6
         id: export
         with:
           name: atlas-${{ inputs.iconset }}
-          path: |
-            src/${{ inputs.iconset }}.luau
-            manifests/${{ inputs.iconset }}.json
+          path: manifests/${{ inputs.iconset }}.json
           if-no-files-found: error
 
   pull-request:
@@ -102,14 +102,13 @@ jobs:
         with:
           artifact-ids: ${{ needs.upload.outputs.artifact }}
           merge-multiple: true
+          path: manifests
       - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         id: pr
         with:
           base: main
           branch: atlas/icons/${{ inputs.iconset }}
-          add-paths: |
-            src/${{ inputs.iconset }}.luau
-            manifests/${{ inputs.iconset }}.json
+          add-paths: manifests/${{ inputs.iconset }}.json
           commit-message: "chore(${{ inputs.iconset }}): update to ${{ needs.upload.outputs.version }}"
           title: Update ${{ needs.upload.outputs.name }} to ${{ needs.upload.outputs.version }}
           body: |

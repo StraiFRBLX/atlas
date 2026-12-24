@@ -7,10 +7,14 @@ repository = "https://github.com/StraiFRBLX/atlas"
 [target]
 environment = "roblox"
 main = "src/init.luau"
-includes = ["src"]
+includes = ["src/init.luau", "src/Set.luau", "src/Generated"]
+
+[scripts]
+build = "lune run ci/build"
 
 [tools]
 lune = "lune-org/lune@0.11.2"
 rojo = "rojo-rbx/rojo@7.8.1"
 resvg = "linebender/resvg@0.51.0"
 oxipng = "oxipng/oxipng@10.2.1"
+luau-lsp = "ember:johnnymorganz/luau-lsp@1.71.0"
