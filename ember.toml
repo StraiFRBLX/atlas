@@ -1,16 +1,22 @@
 [package]
 name = "straifrblx/atlas"
 version = "0.1.0"
+description = "Typed icon sets and sprite sheets for Roblox UI."
 license = "MIT"
 repository = "https://github.com/StraiFRBLX/atlas"
 
 [target]
 environment = "roblox"
 main = "src/init.luau"
-includes = ["src/init.luau", "src/Set.luau", "src/Generated"]
+includes = ["LICENSE", "src/init.luau", "src/Set.luau", "src/Generated"]
+
+[mirrors]
+wally = true
+pesde = true
 
 [scripts]
 build = "lune run ci/build"
+model = "embr run build && rojo build -o Atlas.rbxm"
 
 [tools]
 lune = "lune-org/lune@0.11.2"
