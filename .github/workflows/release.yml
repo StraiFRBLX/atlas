@@ -1,4 +1,4 @@
-name: Build Atlas
+name: Build and release Atlas
 
 on:
   pull_request:
@@ -11,37 +11,118 @@ permissions:
 
 jobs:
   package:
+    if: github.event_name != 'push' || !github.event.deleted
     runs-on: ubuntu-latest
+    outputs:
+      notes: ${{ steps.version.outputs.notes }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: ./.github/actions/tools
-      - name: Generate the catalogs and autocomplete
-        run: embr run build
+      - name: Check the release tag and locate optional release notes
+        id: version
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("ember.toml", "rb"))["package"]["version"])')
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "Expected tag v$version"
+            exit 1
+          fi
+          if [[ -f "releases/v$version.md" ]]; then
+            echo "notes=releases/v$version.md" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Generate the catalogs, autocomplete and Roblox model
+        run: embr run model
       - name: Type-check the Roblox package
         run: |
           defs="$RUNNER_TEMP/roblox.d.luau"
           curl -fsSL https://raw.githubusercontent.com/JohnnyMorganz/luau-lsp/1.71.0/scripts/globalTypes.d.luau -o "$defs"
           echo "e722cb7e0c4f50402f29c1d60d45fa9be107a5166627b0d3fa503c307df4069f  $defs" | sha256sum -c -
           luau-lsp analyze --defs "@roblox=$defs" src/init.luau src/Set.luau src/Generated
-      - name: Pack and check the archive
+      - name: Check all three registry packages
+        env:
+          NOTES: ${{ steps.version.outputs.notes }}
         run: |
+          embr publish --dry-run ${NOTES:+--notes "$NOTES"}
           embr pack -o atlas.tar.gz
           tar -tzf atlas.tar.gz > "$RUNNER_TEMP/files"
-          for file in src/init.luau src/Set.luau src/Generated/*.luau; do
+          for file in LICENSE src/init.luau src/Set.luau src/Generated/*.luau; do
             grep -Fxq "$file" "$RUNNER_TEMP/files" || { echo "Missing $file"; exit 1; }
           done
       - uses: actions/upload-artifact@v6
         with:
           name: atlas
-          path: atlas.tar.gz
+          path: |
+            atlas.tar.gz
+            Atlas.rbxm
+            ${{ steps.version.outputs.notes }}
           if-no-files-found: error
-      - name: Publish the matching version to Ember
-        if: startsWith(github.ref, 'refs/tags/v')
+
+  registries:
+    needs: package
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/tools
+      - uses: actions/download-artifact@v7
+        with:
+          name: atlas
+      - run: tar -xzf atlas.tar.gz src
+      - name: Publish to Ember, Wally and pesde
         env:
           EMBER_TOKEN: ${{ secrets.EMBER_TOKEN }}
+          EMBER_WALLY_TOKEN: ${{ secrets.EMBER_WALLY_TOKEN }}
+          EMBER_PESDE_TOKEN: ${{ secrets.EMBER_PESDE_TOKEN }}
+          NOTES: ${{ needs.package.outputs.notes }}
+        run: embr publish ${NOTES:+--notes "$NOTES"}
+
+  roblox:
+    needs: package
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment: release
+    concurrency: atlas-roblox-package
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/tools
+      - uses: actions/download-artifact@v7
+        with:
+          name: atlas
+      - name: Update the existing Roblox package
+        env:
+          ROBLOX_PACKAGE_ID: ${{ vars.ROBLOX_PACKAGE_ID }}
+          ROBLOX_API_KEY: ${{ secrets.ROBLOX_API_KEY }}
         run: |
-          version=$(python3 -c 'import tomllib; print(tomllib.load(open("ember.toml", "rb"))["package"]["version"])')
-          test "$GITHUB_REF_NAME" = "v$version" || { echo "Expected tag v$version"; exit 1; }
-          embr publish
+          tar -xzf atlas.tar.gz src
+          rojo upload --asset-id "${ROBLOX_PACKAGE_ID:?Missing Roblox package asset ID}" --api-key "${ROBLOX_API_KEY:?Missing Roblox API key}"
+
+  github-release:
+    needs: package
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: atlas
+      - name: Release the standalone Roblox model
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NOTES: ${{ needs.package.outputs.notes }}
+        run: |
+          flags=(--generate-notes)
+          if [[ -n "$NOTES" ]]; then flags=(--notes-file "$NOTES"); fi
+          if [[ "${GITHUB_REF_NAME%%+*}" == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" Atlas.rbxm --verify-tag "${flags[@]}"
