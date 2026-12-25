@@ -2,7 +2,7 @@ name: Check icon releases
 
 on:
   schedule:
-    - cron: '17 6 * * 1'
+    - cron: '0 12 * * *'
   workflow_dispatch:
 
 permissions:
@@ -28,7 +28,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/tools
-      - name: Compare npm with main and the open pull request
+      - name: Compare npm with main and the latest pull request
         id: latest
         run: lune run ci/weekly
         env:
@@ -52,6 +52,19 @@ jobs:
         env:
           REVIEW_ID: ${{ steps.preview.outputs.artifact-id }}
         run: lune run ci/viewer "$ICONSET" "$REVIEW_ID"
+      - name: Reopen the previous review before updating its branch
+        if: steps.latest.outputs.reopen != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.latest.outputs.reopen }}
+          HEAD_SHA: ${{ steps.latest.outputs.head }}
+        run: |
+          ref="refs/heads/atlas/icons/$ICONSET"
+          refs=$(gh api "repos/{owner}/{repo}/git/matching-refs/${ref#refs/}" --jq '.[].ref')
+          if ! grep -Fxq "$ref" <<< "$refs"; then
+            gh api --method POST 'repos/{owner}/{repo}/git/refs' -f ref="$ref" -f sha="$HEAD_SHA"
+          fi
+          gh pr reopen "$PR"
       - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         if: steps.latest.outputs.version != ''
         with:

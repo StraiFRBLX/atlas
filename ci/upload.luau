@@ -68,7 +68,7 @@ local set = catalog.set
 assert(sets[set], `Unknown iconset: {set}`)
 assert(not env.ICONSET or env.ICONSET == set, "Reviewed catalog does not match the requested iconset")
 
--- A weekly proposal may have waited while another release or exclusion landed.
+-- A proposal may have waited while another release or exclusion landed.
 local previous = `manifests/{set}.json`
 local base = if fs.isFile(previous) then fs.readFile(previous) else ""
 local blacklist = fs.readFile(`iconsets/{set}_blacklist.json`)

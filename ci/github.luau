@@ -38,17 +38,24 @@ function github.trustedRun(id: number, workflow: string)
         and (run.event == "workflow_dispatch" or run.event == "schedule")
 end
 
--- The action maintains one branch per set. Only an open PR on that branch counts.
-function github.proposal(set: string)
+-- Approval only accepts open reviews. Release checks can also reuse the latest closed one.
+function github.proposal(set: string, includeClosed: boolean?)
     local owner = env.GITHUB_REPOSITORY:match("^[^/]+")
-    local pulls = github.get(`pulls?state=open&base=main&head={owner}:atlas/icons/{set}`)
-    local pull = pulls[1]
-    if not pull or pull.head.repo.full_name ~= env.GITHUB_REPOSITORY then
+    local query = `base=main&head={owner}:atlas/icons/{set}&per_page=1`
+    local pull = github.get(`pulls?state=open&{query}`)[1]
+    if not pull and includeClosed then
+        pull = github.get(`pulls?state=closed&{query}`)[1]
+    end
+    if not pull or pull.merged_at or not pull.head.repo or pull.head.repo.full_name ~= env.GITHUB_REPOSITORY then
         return nil
     end
     local version, artifact, fingerprint = (pull.body or ""):match("<!%-%- atlas ([%w%.%+%-]+) (%d+) (%w+) %-%->")
     if version then
-        return { version = version, artifact = artifact, fingerprint = fingerprint }
+        return {
+            version = version, artifact = artifact, fingerprint = fingerprint,
+            reopen = if pull.state == "closed" then tostring(pull.number) else "",
+            head = pull.head.sha,
+        }
     end
     return nil
 end

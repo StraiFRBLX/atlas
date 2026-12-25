@@ -3,7 +3,7 @@
 --[[
 weekly.luau
 
-Compare npm's latest release with main and the open iconset PR. A pending
+Compare npm's latest release with main and the latest iconset PR. A pending
 review stays valid until its artifact expires or its build inputs change.
 --]]
 
@@ -33,8 +33,12 @@ end
 local blacklist = fs.readFile(`iconsets/{set}_blacklist.json`)
 -- Refresh drafts made before the viewer, even if their npm version hasn't changed.
 local fingerprint = serde.hash("sha256", "viewer-v1:" .. base .. blacklist)
-local proposal = github.proposal(set)
+local proposal = github.proposal(set, true)
 if proposal and proposal.version == version then
+    if proposal.reopen ~= "" then
+        print(`{set} {version} was closed; waiting for a new release`)
+        return
+    end
     if proposal.artifact == "0" then
         print(`{set} {version} is ready to merge`)
         return
@@ -46,4 +50,10 @@ if proposal and proposal.version == version then
     end
 end
 
-github.output({ version = version, fingerprint = fingerprint, title = `Update {info.fullName} to {version}` })
+github.output({
+    version = version,
+    fingerprint = fingerprint,
+    title = `Update {info.fullName} to {version}`,
+    reopen = if proposal then proposal.reopen else "",
+    head = if proposal then proposal.head else "",
+})
