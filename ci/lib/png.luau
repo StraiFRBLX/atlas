@@ -3,8 +3,8 @@
 --[[
 png.luau
 
-The renderer needs only the alpha channel from resvg, but it checks both gray
-and alpha after compression. Both inputs use 8-bit samples without interlacing.
+Even fully transparent pixels need to stay white. When Roblox scales an
+icon, it blends neighboring pixels and can leave a dark outline otherwise.
 --]]
 
 local serde = require("@lune/serde")

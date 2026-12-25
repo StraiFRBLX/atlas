@@ -3,8 +3,8 @@
 --[[
 github.luau
 
-Workflow artifacts can also come from forks and feature branches. Check the
-producing workflow and branch before using an artifact in an upload job.
+A fork can produce an artifact with the same name as ours. The workflow run
+identifies which repository and branch actually produced it.
 --]]
 
 local fs = require("@lune/fs")
@@ -50,14 +50,17 @@ function github.proposal(set: string, includeClosed: boolean?)
         return nil
     end
     local version, artifact, fingerprint = (pull.body or ""):match("<!%-%- atlas ([%w%.%+%-]+) (%d+) (%w+) %-%->")
-    if version then
-        return {
-            version = version, artifact = artifact, fingerprint = fingerprint,
-            reopen = if pull.state == "closed" then tostring(pull.number) else "",
-            head = pull.head.sha,
-        }
+    if not version then
+        return nil
     end
-    return nil
+
+    return {
+        version = version,
+        artifact = artifact,
+        fingerprint = fingerprint,
+        reopen = if pull.state == "closed" then tostring(pull.number) else "",
+        head = pull.head.sha,
+    }
 end
 
 function github.output(values: { [string]: string })

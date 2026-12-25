@@ -3,8 +3,8 @@
 --[[
 assets.luau
 
-Roblox assigns an operation ID before it creates an image. Save both IDs
-as they arrive so a failed run can resume without submitting the PNG again.
+If a run stops while Roblox is creating an image, the next run can use the
+operation ID to get the result without creating a duplicate.
 --]]
 
 local datetime = require("@lune/datetime")
@@ -13,7 +13,7 @@ local net = require("@lune/net")
 local serde = require("@lune/serde")
 local task = require("@lune/task")
 
-local sets = require("./sets")
+local sets = require("../../tools/sets")
 
 -- All workers share the owner's quota. A rate limit pauses new requests across the batch.
 local resumeAt = 0
@@ -52,8 +52,7 @@ local function request(key: string, path: string, body: string?, boundary: strin
     error(`Roblox {path}: HTTP 429 after five attempts`)
 end
 
-local function submit(key: string, png: string, metadata: any, hash: string): string
-    -- Roblox expects the JSON request and the PNG as separate multipart fields.
+local function createImage(key: string, png: string, metadata: any, hash: string): string
     local boundary = `Atlas{hash}`
     local body = table.concat({
         `--{boundary}`,
@@ -105,7 +104,7 @@ function assets.submit(key: string, user: string, set: string, number: number, s
             description = description,
             creationContext = { creator = { userId = user } },
         }
-        local operation = submit(key, png, metadata, sheet.hash)
+        local operation = createImage(key, png, metadata, sheet.hash)
         record = { hash = sheet.hash, user = user, description = description, operation = operation }
         fs.writeFile(receipt, serde.encode("json", record))
     end

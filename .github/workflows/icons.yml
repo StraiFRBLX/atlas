@@ -39,7 +39,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/tools
-      - name: Verify the maintainer's approval
+      - name: Verify approval and find previous upload receipts
         id: approval
         run: lune run ci/approve
         env:
@@ -52,17 +52,12 @@ jobs:
           artifact-ids: ${{ steps.approval.outputs.artifact }}
           merge-multiple: true
           path: review
-      - name: Find the last upload receipts
-        id: receipts
-        run: lune run ci/receipts
-        env:
-          GH_TOKEN: ${{ github.token }}
       - uses: actions/download-artifact@v7
-        if: steps.receipts.outputs.artifact != ''
+        if: steps.approval.outputs.receiptArtifact != ''
         with:
           github-token: ${{ github.token }}
-          run-id: ${{ steps.receipts.outputs.run }}
-          artifact-ids: ${{ steps.receipts.outputs.artifact }}
+          run-id: ${{ steps.approval.outputs.receiptRun }}
+          artifact-ids: ${{ steps.approval.outputs.receiptArtifact }}
           merge-multiple: true
           path: progress
       - name: Upload changed images and check Roblox moderation

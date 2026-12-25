@@ -18,7 +18,7 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 local stdio = require("@lune/stdio")
 
-local sets = require("../ci/sets")
+local sets = require("../tools/sets")
 local loadBlacklist = require("../tools/blacklist")
 local loadPackage = require("../tools/npm")
 

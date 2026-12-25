@@ -3,12 +3,12 @@
 --[[
 upload.luau
 
-The upload job uses the exact PNGs the maintainer reviewed. Roblox assigns
-image IDs before moderation finishes, so an ID alone doesn't qualify a sheet for release.
+Roblox assigns an image ID before moderation finishes. A retry can reuse
+that ID, but we can't publish the sheet until Roblox approves it.
 
 USAGE:
 > lune run ci/upload
-Updates manifests/<set>.json after every sheet passes moderation.
+Use icons.yml so the upload has the exact files the maintainer reviewed.
 --]]
 
 local fs = require("@lune/fs")
@@ -16,8 +16,10 @@ local process = require("@lune/process")
 local serde = require("@lune/serde")
 local task = require("@lune/task")
 
-local assets = require("./assets")
-local sets = require("./sets")
+local sets = require("../tools/sets")
+local assets = require("./lib/assets")
+local github = require("./lib/github")
+local review = require("./lib/review")
 
 local concurrency = 6
 
@@ -42,7 +44,7 @@ local function parallel(count: number, work: (number) -> ())
             end
         end
 
-        -- Let in-flight uploads save their receipts even if another worker failed.
+        -- After a failure, let other workers save their receipts before we exit.
         remaining -= 1
         if remaining == 0 then
             task.defer(caller)
@@ -68,18 +70,13 @@ local set = catalog.set
 assert(sets[set], `Unknown iconset: {set}`)
 assert(not env.ICONSET or env.ICONSET == set, "Reviewed catalog does not match the requested iconset")
 
--- A proposal may have waited while another release or exclusion landed.
-local previous = `manifests/{set}.json`
-local base = if fs.isFile(previous) then fs.readFile(previous) else ""
-local blacklist = fs.readFile(`iconsets/{set}_blacklist.json`)
-assert(serde.hash("sha256", base) == manifest.base, "The slot manifest changed. Rebuild the review.")
-assert(serde.hash("sha256", blacklist) == manifest.blacklist, "The blacklist changed. Rebuild the review.")
+local baseHash, blacklistHash = review.hashInputs(set, review.readBase(set))
+assert(baseHash == manifest.base, "The slot manifest changed. Rebuild the review.")
+assert(blacklistHash == manifest.blacklist, "The blacklist changed. Rebuild the review.")
 
--- Verify the complete reviewed set before creating any assets.
 for number, sheet in manifest.sheets do
     assert(sheet.spdx, `Missing license for sheet {number}. Rebuild the review files.`)
-    local png = fs.readFile(`review/{number}.png`)
-    assert(serde.hash("sha256", png) == sheet.hash, `Sheet {number} changed after review`)
+    review.readSheet("review", number, sheet.hash)
 end
 
 fs.writeDir("progress")
@@ -121,9 +118,8 @@ local release = {
     sheets = manifest.sheets,
 }
 fs.writeDir("manifests")
-fs.writeFile(previous, serde.encode("json", release, true))
+fs.writeFile(`manifests/{set}.json`, serde.encode("json", release, true))
 
 if env.GITHUB_OUTPUT then
-    local github = require("./github")
     github.output({ version = catalog.version, name = sets[set].fullName })
 end

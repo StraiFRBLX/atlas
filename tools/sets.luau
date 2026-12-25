@@ -3,8 +3,8 @@
 --[[
 sets.luau
 
-The module filename and Roblox image title use the short set name.
-The daily check follows each package's latest npm release.
+Every icon in a set needs its default style. Atlas uses that style when
+someone asks for an icon by name alone.
 --]]
 
 local sets: { [string]: { fullName: string, package: string, defaultStyle: string } } = {

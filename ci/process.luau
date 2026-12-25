@@ -3,25 +3,25 @@
 --[[
 process.luau
 
-Builds the review artifact from a saved catalog or an iconset release.
-The index follows the grid so reviewers can identify each icon by position.
+If an icon looks wrong, find its row and column in review.txt to get
+its name and style. Empty slots mark icons we removed in earlier releases.
 
 USAGE:
 > lune run ci/process tabler latest
-Builds the latest Tabler release in output/review/tabler/.
+You can replace latest with an exact npm version.
 
 > lune run ci/process output/tabler.json
-Uses a saved catalog instead of the npm release.
+Use a saved catalog to try changes without another npm download.
 --]]
 
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 
-local sheets = require("./sheets")
+local review = require("./lib/review")
+local sheets = require("./lib/sheets")
 
-local input = assert(process.args[1], "Expected a catalog path or an iconset and version")
-local function readCatalog(version: string?)
+local function readCatalog(input: string, version: string?)
     if not version then
         return fs.readFile(input)
     end
@@ -33,14 +33,14 @@ local function readCatalog(version: string?)
     return result.stdout
 end
 
-local catalog = serde.decode("json", readCatalog(process.args[2]))
+local input = assert(process.args[1], "Expected a catalog path or an iconset and version")
+local catalog = serde.decode("json", readCatalog(input, process.args[2]))
 local set = catalog.set
 assert(set:match("^[%w_-]+$"), "Invalid iconset name")
 
 local folder = `output/review/{set}`
-local manifest = `manifests/{set}.json`
-local previousSource = if fs.isFile(manifest) then fs.readFile(manifest) else ""
-local previous = if previousSource ~= "" then serde.decode("json", previousSource) else {}
+local base = review.readBase(set)
+local previous = if base ~= "" then serde.decode("json", base) else {}
 local slots = previous.slots or {}
 local previousSheets = previous.sheets or {}
 
@@ -55,7 +55,7 @@ for _, file in fs.readDir(folder) do
     end
 end
 
-local review = {}
+local lines = {}
 local manifestSheets = {}
 local changed = 0
 for number = 1, count do
@@ -69,20 +69,21 @@ for number = 1, count do
         changed += 1
     end
     manifestSheets[number] = sheet
-    table.insert(review, `Sheet {number} ({status})`)
+    table.insert(lines, `Sheet {number} ({status})`)
     for row = 1, #names, columns do
-        table.insert(review, table.concat(names, " | ", row, math.min(row + columns - 1, #names)))
+        table.insert(lines, table.concat(names, " | ", row, math.min(row + columns - 1, #names)))
     end
-    table.insert(review, "")
+    table.insert(lines, "")
 end
 
-fs.writeFile(`{folder}/review.txt`, table.concat(review, "\n"))
+fs.writeFile(`{folder}/review.txt`, table.concat(lines, "\n"))
 fs.writeFile(`{folder}/catalog.json`, serde.encode("json", catalog, true))
+local baseHash, blacklistHash = review.hashInputs(set, base)
 local reviewState = {
     slots = slots,
     sheets = manifestSheets,
-    base = serde.hash("sha256", previousSource),
-    blacklist = serde.hash("sha256", fs.readFile(`iconsets/{set}_blacklist.json`)),
+    base = baseHash,
+    blacklist = blacklistHash,
 }
 fs.writeFile(`{folder}/manifest.json`, serde.encode("json", reviewState, true))
 print(`{set} {catalog.version}: {count} sheets in {folder}`)

@@ -3,19 +3,20 @@
 --[[
 viewer.luau
 
-GitHub renders these pages on the private draft branch. Each SVG places the
-original sheet over a dark background so white icons work in either theme.
+White icons disappear against GitHub's light theme. The dark background
+belongs in the viewer, not in the transparent sheet we send to Roblox.
 
 USAGE:
 > lune run ci/viewer solar 12345
-Writes the review pages for artifact 12345 under updates/solar/12345/.
+Replace 12345 with the review artifact ID, not the workflow run ID.
 --]]
 
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 
-local sets = require("./sets")
+local sets = require("../tools/sets")
+local review = require("./lib/review")
 
 local set, id = process.args[1], process.args[2]
 local info = assert(sets[set], "Expected an iconset name")
@@ -45,9 +46,7 @@ for page = 1, pages do
     local navigation = table.concat(links, " | ")
     local lines = { `# {info.fullName}`, navigation }
     for number = (page - 1) * perPage + 1, math.min(page * perPage, count) do
-        local file = `{folder}/{number}.png`
-        local png = fs.readFile(file)
-        assert(serde.hash("sha256", png) == manifest.sheets[number].hash, `Sheet {number} changed after review`)
+        local png = review.readSheet(folder, number, manifest.sheets[number].hash)
         local encoded = process.exec("base64", { "-w", "0" }, { stdio = { stdin = png } })
         assert(encoded.ok, encoded.stderr)
         fs.writeFile(`{output}/{number}.svg`, string.format(image, encoded.stdout))

@@ -3,17 +3,21 @@
 --[[
 weekly.luau
 
-Compare npm's latest release with main and the latest iconset PR. A pending
-review stays valid until its artifact expires or its build inputs change.
+Closing a draft tells Atlas to skip that release. When the next version
+comes out, we can reopen the same pull request and keep the discussion.
+
+USAGE:
+> lune run ci/weekly
+Despite its name, weekly.yml runs this check daily.
 --]]
 
-local fs = require("@lune/fs")
 local net = require("@lune/net")
 local process = require("@lune/process")
 local serde = require("@lune/serde")
 
-local github = require("./github")
-local sets = require("./sets")
+local sets = require("../tools/sets")
+local github = require("./lib/github")
+local review = require("./lib/review")
 
 local set = assert(process.env.ICONSET)
 local info = sets[set]
@@ -23,16 +27,14 @@ assert(response.ok, `npm registry: HTTP {response.statusCode}`)
 local version = serde.decode("json", response.body).version
 assert(version:match("^%d+%.%d+%.%d+[%w%.%+%-]*$"), "Invalid npm version")
 
-local path = `manifests/{set}.json`
-local base = if fs.isFile(path) then fs.readFile(path) else ""
+local base = review.readBase(set)
 if base ~= "" and serde.decode("json", base).version == version then
     print(`{set} {version} is already on main`)
     return
 end
 
-local blacklist = fs.readFile(`iconsets/{set}_blacklist.json`)
 -- Refresh drafts made before the viewer, even if their npm version hasn't changed.
-local fingerprint = serde.hash("sha256", "viewer-v1:" .. base .. blacklist)
+local fingerprint = serde.hash("sha256", "viewer-v1:" .. base .. review.readBlacklist(set))
 local proposal = github.proposal(set, true)
 if proposal and proposal.version == version then
     if proposal.reopen ~= "" then
