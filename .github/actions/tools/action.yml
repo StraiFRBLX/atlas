@@ -3,7 +3,13 @@ description: Check the Ember binary and install the locked tool versions.
 runs:
   using: composite
   steps:
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.ember/tools
+        key: ember-tools-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('ember.lock') }}
     - shell: bash
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
       run: |
         curl -fsSL https://github.com/ember-luau/ember/releases/download/v1.1.0/embr-linux-x86_64 -o "$RUNNER_TEMP/embr"
         echo "a7ed6bd3da18bff44e67de8686c2c0b066aff2d32081af93f8de7c2f2a7982f5  $RUNNER_TEMP/embr" | sha256sum -c -
