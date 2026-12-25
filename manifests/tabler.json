@@ -7400,23 +7400,6 @@
         "backslash"
       ]
     },
-    "backspace": {
-      "category": "Text",
-      "styles": {
-        "filled": 95,
-        "outline": 1715
-      },
-      "tags": [
-        "delete",
-        "erase",
-        "remove",
-        "keyboard",
-        "key",
-        "clear",
-        "undo",
-        "backspace"
-      ]
-    },
     "badge": {
       "category": "Badges",
       "styles": {
@@ -18871,6 +18854,38 @@
         "bar"
       ]
     },
+    "chart-bar-ascending": {
+      "category": "Charts",
+      "styles": {
+        "outline": 6548
+      },
+      "tags": [
+        "chart",
+        "graph",
+        "analytics",
+        "statistics",
+        "bar",
+        "sort",
+        "ascending",
+        "ranking"
+      ]
+    },
+    "chart-bar-descending": {
+      "category": "Charts",
+      "styles": {
+        "outline": 6549
+      },
+      "tags": [
+        "chart",
+        "graph",
+        "analytics",
+        "statistics",
+        "bar",
+        "sort",
+        "descending",
+        "ranking"
+      ]
+    },
     "chart-bar-off": {
       "category": "Charts",
       "styles": {
@@ -18912,6 +18927,37 @@
         "trending",
         "ranking",
         "visualization"
+      ]
+    },
+    "chart-bar-x-axis": {
+      "category": "Charts",
+      "styles": {
+        "outline": 6550
+      },
+      "tags": [
+        "chart",
+        "graph",
+        "analytics",
+        "statistics",
+        "bar",
+        "column",
+        "axis",
+        "vertical"
+      ]
+    },
+    "chart-bar-y-axis": {
+      "category": "Charts",
+      "styles": {
+        "outline": 6551
+      },
+      "tags": [
+        "chart",
+        "graph",
+        "analytics",
+        "statistics",
+        "bar",
+        "axis",
+        "horizontal"
       ]
     },
     "chart-bubble": {
@@ -19301,6 +19347,22 @@
         "line"
       ]
     },
+    "chart-line-dots": {
+      "category": "Charts",
+      "styles": {
+        "outline": 6552
+      },
+      "tags": [
+        "chart",
+        "graph",
+        "analytics",
+        "statistics",
+        "line",
+        "markers",
+        "points",
+        "time-series"
+      ]
+    },
     "chart-pie": {
       "category": "Charts",
       "styles": {
@@ -19519,6 +19581,57 @@
         "hierarchy",
         "blocks",
         "visualization"
+      ]
+    },
+    "chart-trend-down": {
+      "category": "Charts",
+      "styles": {
+        "outline": 6553
+      },
+      "tags": [
+        "chart",
+        "graph",
+        "analytics",
+        "statistics",
+        "trend",
+        "down",
+        "decline",
+        "falling",
+        "kpi"
+      ]
+    },
+    "chart-trend-flat": {
+      "category": "Charts",
+      "styles": {
+        "outline": 6554
+      },
+      "tags": [
+        "chart",
+        "graph",
+        "analytics",
+        "statistics",
+        "trend",
+        "flat",
+        "stable",
+        "stagnation",
+        "kpi"
+      ]
+    },
+    "chart-trend-up": {
+      "category": "Charts",
+      "styles": {
+        "outline": 6555
+      },
+      "tags": [
+        "chart",
+        "graph",
+        "analytics",
+        "statistics",
+        "trend",
+        "up",
+        "growth",
+        "rising",
+        "kpi"
       ]
     },
     "check": {
@@ -24583,6 +24696,23 @@
         "board"
       ]
     },
+    "clipboard-chart-line": {
+      "category": "Document",
+      "styles": {
+        "outline": 6556
+      },
+      "tags": [
+        "clipboard",
+        "chart",
+        "line",
+        "trend",
+        "report",
+        "analytics",
+        "statistics",
+        "progress",
+        "monitoring"
+      ]
+    },
     "clipboard-check": {
       "category": "Document",
       "styles": {
@@ -27163,40 +27293,6 @@
         "night"
       ]
     },
-    "command": {
-      "category": "Symbols",
-      "styles": {
-        "outline": 2751
-      },
-      "tags": [
-        "command",
-        "cmd",
-        "keyboard",
-        "shortcut",
-        "key",
-        "mac",
-        "apple",
-        "hotkey",
-        "modifier"
-      ]
-    },
-    "command-off": {
-      "category": "Symbols",
-      "styles": {
-        "outline": 2752
-      },
-      "tags": [
-        "command",
-        "cmd",
-        "keyboard",
-        "shortcut",
-        "key",
-        "mac",
-        "hotkey",
-        "off",
-        "disabled"
-      ]
-    },
     "compass": {
       "category": "Map",
       "styles": {
@@ -28697,6 +28793,24 @@
         "center"
       ]
     },
+    "crosshair-circle": {
+      "category": "System",
+      "styles": {
+        "outline": 6557
+      },
+      "tags": [
+        "crosshair",
+        "reticle",
+        "sight",
+        "aim",
+        "precision",
+        "pick",
+        "point",
+        "registration",
+        "calibrate",
+        "center"
+      ]
+    },
     "crown": {
       "category": "Design",
       "styles": {
@@ -28851,6 +28965,24 @@
         "object",
         "off",
         "disabled"
+      ]
+    },
+    "cube-glass": {
+      "category": "Shapes",
+      "styles": {
+        "outline": 6558
+      },
+      "tags": [
+        "cube",
+        "transparent",
+        "see-through",
+        "glass",
+        "x-ray",
+        "hidden-edges",
+        "wireframe",
+        "3d",
+        "geometry",
+        "solid"
       ]
     },
     "cube-off": {
@@ -30264,6 +30396,22 @@
         "cash",
         "finance",
         "payment"
+      ]
+    },
+    "current-direct": {
+      "category": "Electrical",
+      "styles": {
+        "outline": 6559
+      },
+      "tags": [
+        "current",
+        "electricity",
+        "power",
+        "voltage",
+        "dc",
+        "direct",
+        "battery",
+        "charging"
       ]
     },
     "current-location": {
@@ -52309,6 +52457,147 @@
         "type"
       ]
     },
+    "keyboard-alt": {
+      "category": "Symbols",
+      "styles": {
+        "outline": 6560
+      },
+      "tags": [
+        "keyboard",
+        "key",
+        "keycap",
+        "shortcut",
+        "hotkey",
+        "alt",
+        "alternate",
+        "modifier",
+        "iso"
+      ]
+    },
+    "keyboard-backspace": {
+      "category": "Text",
+      "styles": {
+        "filled": 6545,
+        "outline": 6561
+      },
+      "tags": [
+        "delete",
+        "erase",
+        "remove",
+        "keyboard",
+        "key",
+        "clear",
+        "undo",
+        "backspace"
+      ]
+    },
+    "keyboard-backspace-right": {
+      "category": "Text",
+      "styles": {
+        "outline": 6562
+      },
+      "tags": [
+        "keyboard",
+        "key",
+        "keycap",
+        "shortcut",
+        "hotkey",
+        "delete",
+        "forward-delete",
+        "erase",
+        "del",
+        "remove"
+      ]
+    },
+    "keyboard-caps-lock": {
+      "category": "Symbols",
+      "styles": {
+        "filled": 6546,
+        "outline": 6563
+      },
+      "tags": [
+        "keyboard",
+        "key",
+        "keycap",
+        "shortcut",
+        "hotkey",
+        "caps-lock",
+        "caps",
+        "lock",
+        "capital",
+        "uppercase",
+        "iso"
+      ]
+    },
+    "keyboard-command": {
+      "category": "Symbols",
+      "styles": {
+        "outline": 6564
+      },
+      "tags": [
+        "command",
+        "cmd",
+        "keyboard",
+        "shortcut",
+        "key",
+        "mac",
+        "apple",
+        "hotkey",
+        "modifier"
+      ]
+    },
+    "keyboard-command-off": {
+      "category": "Symbols",
+      "styles": {
+        "outline": 6565
+      },
+      "tags": [
+        "command",
+        "cmd",
+        "keyboard",
+        "shortcut",
+        "key",
+        "mac",
+        "hotkey",
+        "off",
+        "disabled"
+      ]
+    },
+    "keyboard-enter": {
+      "category": "Symbols",
+      "styles": {
+        "outline": 6566
+      },
+      "tags": [
+        "keyboard",
+        "key",
+        "keycap",
+        "shortcut",
+        "hotkey",
+        "enter",
+        "projective",
+        "confirm",
+        "submit"
+      ]
+    },
+    "keyboard-escape": {
+      "category": "Symbols",
+      "styles": {
+        "outline": 6567
+      },
+      "tags": [
+        "keyboard",
+        "key",
+        "keycap",
+        "shortcut",
+        "hotkey",
+        "escape",
+        "esc",
+        "cancel",
+        "exit",
+        "iso"
+      ]
+    },
     "keyboard-hide": {
       "category": "Devices",
       "styles": {
@@ -52322,6 +52611,25 @@
         "collapse",
         "typing",
         "input"
+      ]
+    },
+    "keyboard-keypad-enter": {
+      "category": "Symbols",
+      "styles": {
+        "outline": 6568
+      },
+      "tags": [
+        "keyboard",
+        "key",
+        "keycap",
+        "shortcut",
+        "hotkey",
+        "enter",
+        "keypad",
+        "numpad",
+        "numeric",
+        "confirm",
+        "iso"
       ]
     },
     "keyboard-off": {
@@ -52338,6 +52646,41 @@
         "off-state",
         "unavailable",
         "off"
+      ]
+    },
+    "keyboard-option": {
+      "category": "Symbols",
+      "styles": {
+        "outline": 6569
+      },
+      "tags": [
+        "alt",
+        "alt-key",
+        "option-key",
+        "keyboard",
+        "mac",
+        "apple",
+        "modifier",
+        "key",
+        "option"
+      ]
+    },
+    "keyboard-shift": {
+      "category": "Symbols",
+      "styles": {
+        "filled": 6547,
+        "outline": 6570
+      },
+      "tags": [
+        "keyboard",
+        "key",
+        "keycap",
+        "shortcut",
+        "hotkey",
+        "shift",
+        "modifier",
+        "uppercase",
+        "iso"
       ]
     },
     "keyboard-show": {
@@ -55582,6 +55925,21 @@
         "numbers",
         "list",
         "text-editor"
+      ]
+    },
+    "list-numbers-increment": {
+      "category": "Text",
+      "styles": {
+        "outline": 6571
+      },
+      "tags": [
+        "numbered-list",
+        "ordered-list",
+        "auto-increment",
+        "sequence",
+        "order",
+        "database",
+        "numbering"
       ]
     },
     "list-search": {
@@ -66425,6 +66783,7 @@
         "digit",
         "numeral",
         "count",
+        null,
         "nil",
         "numeric",
         "character"
@@ -66441,6 +66800,7 @@
         "digit",
         "numeral",
         "count",
+        null,
         "nil",
         "small",
         "compact",
@@ -68686,23 +69046,6 @@
         "chart"
       ]
     },
-    "option": {
-      "category": "Symbols",
-      "styles": {
-        "outline": 4953
-      },
-      "tags": [
-        "alt",
-        "alt-key",
-        "option-key",
-        "keyboard",
-        "mac",
-        "apple",
-        "modifier",
-        "key",
-        "option"
-      ]
-    },
     "orbit": {
       "category": "Nature",
       "styles": {
@@ -70739,6 +71082,41 @@
         "wellbeing",
         "zen",
         "yoga"
+      ]
+    },
+    "person-walk-arrival": {
+      "category": "Map",
+      "styles": {
+        "outline": 6572
+      },
+      "tags": [
+        "walk",
+        "pedestrian",
+        "person",
+        "attendance",
+        "visitor",
+        "arrival",
+        "arrive",
+        "check-in",
+        "enter"
+      ]
+    },
+    "person-walk-departure": {
+      "category": "Map",
+      "styles": {
+        "outline": 6573
+      },
+      "tags": [
+        "walk",
+        "pedestrian",
+        "person",
+        "attendance",
+        "visitor",
+        "departure",
+        "depart",
+        "leave",
+        "check-out",
+        "exit"
       ]
     },
     "perspective": {
@@ -78271,6 +78649,24 @@
         "capture",
         "augmented-reality",
         "ar"
+      ]
+    },
+    "scan-exclamation": {
+      "category": "System",
+      "styles": {
+        "outline": 6574
+      },
+      "tags": [
+        "scan",
+        "frame",
+        "viewfinder",
+        "exclamation",
+        "alert",
+        "warning",
+        "attention",
+        "detect",
+        "error",
+        "inspection"
       ]
     },
     "scan-eye": {
@@ -95482,6 +95878,86 @@
         "bars"
       ]
     },
+    "waves-3-down": {
+      "category": "Symbols",
+      "styles": {
+        "outline": 6575
+      },
+      "tags": [
+        "waves",
+        "signal",
+        "contactless",
+        "nfc",
+        "tap",
+        "wireless",
+        "radio",
+        "sound",
+        "sensor",
+        "sonar",
+        "direction",
+        "down"
+      ]
+    },
+    "waves-3-left": {
+      "category": "Symbols",
+      "styles": {
+        "outline": 6576
+      },
+      "tags": [
+        "waves",
+        "signal",
+        "contactless",
+        "nfc",
+        "tap",
+        "wireless",
+        "radio",
+        "sound",
+        "sensor",
+        "sonar",
+        "direction",
+        "left"
+      ]
+    },
+    "waves-3-right": {
+      "category": "Symbols",
+      "styles": {
+        "outline": 6577
+      },
+      "tags": [
+        "waves",
+        "signal",
+        "contactless",
+        "nfc",
+        "tap",
+        "wireless",
+        "radio",
+        "sound",
+        "sensor",
+        "sonar",
+        "direction",
+        "right"
+      ]
+    },
+    "waves-3-up": {
+      "category": "Symbols",
+      "styles": {
+        "outline": 6578
+      },
+      "tags": [
+        "waves",
+        "signal",
+        "contactless",
+        "nfc",
+        "tap",
+        "wireless",
+        "radio",
+        "sound",
+        "sensor",
+        "sonar",
+        "direction",
+        "up"
+      ]
+    },
     "waves-electricity": {
       "category": "System",
       "styles": {
@@ -97482,11 +97958,11 @@
       "text": "MIT License\n\nCopyright (c) 2020-2026 Paweł Kuna\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n"
     }
   },
-  "publishedAt": 1797858404,
+  "publishedAt": 1798147459,
   "sheets": [
     {
-      "hash": "7d18da537ddafbedd48d8ba0541fb69ba47fa4f0bb41015b1f1ff1f64b165612",
-      "id": "124780582854102",
+      "hash": "b3e69485d90fc1d98f9d65cde1a65923a2405b055d1ea9a70519b0606c764d84",
+      "id": "80924984996902",
       "spdx": "MIT"
     },
     {
@@ -97515,8 +97991,8 @@
       "spdx": "MIT"
     },
     {
-      "hash": "7bb6c31207dd5d96acbe92bfe68d96f2f13e5e1ba863e7c04a846066e3df3bb7",
-      "id": "99794648815127",
+      "hash": "e5fdea800353213f45338c16e93df5510efb6523b088055562ae126c916dfb8a",
+      "id": "93911095653792",
       "spdx": "MIT"
     },
     {
@@ -97535,8 +98011,8 @@
       "spdx": "MIT"
     },
     {
-      "hash": "f1620e30a2471380d5241b43e333f48e467a0dec0fa83cdfe9842fd769c2329d",
-      "id": "77728406605091",
+      "hash": "59ee9ad7781158ad07361186f6f0df3f63147ec4275141b3fcfddea682d51e6e",
+      "id": "81495220306900",
       "spdx": "MIT"
     },
     {
@@ -97580,8 +98056,8 @@
       "spdx": "MIT"
     },
     {
-      "hash": "d943ebd70285ccc7bbc4d90ab033708cd34ea81876ef471018e6e687833ff8f7",
-      "id": "126900515214841",
+      "hash": "3644e1e1c8008a9e7856978a8c20c5b5f1588f4b3504664f043c6ec154d41751",
+      "id": "124198527629441",
       "spdx": "MIT"
     },
     {
@@ -97610,8 +98086,8 @@
       "spdx": "MIT"
     },
     {
-      "hash": "670a51c605d613c8b5023ed53455e0e4d284ac0d0d0177c4d5236c4dc269347e",
-      "id": "79520432988394",
+      "hash": "b1461cf27233ed049e1aa9bdcc833872ba4e22a8fe2e56ebefe866af83bd85ee",
+      "id": "94277936558235",
       "spdx": "MIT"
     }
   ],
@@ -104160,11 +104636,45 @@
     "outline/zoom-scan",
     "outline/zsh",
     "outline/zzz",
-    "outline/zzz-off"
+    "outline/zzz-off",
+    "filled/keyboard-backspace",
+    "filled/keyboard-caps-lock",
+    "filled/keyboard-shift",
+    "outline/chart-bar-ascending",
+    "outline/chart-bar-descending",
+    "outline/chart-bar-x-axis",
+    "outline/chart-bar-y-axis",
+    "outline/chart-line-dots",
+    "outline/chart-trend-down",
+    "outline/chart-trend-flat",
+    "outline/chart-trend-up",
+    "outline/clipboard-chart-line",
+    "outline/crosshair-circle",
+    "outline/cube-glass",
+    "outline/current-direct",
+    "outline/keyboard-alt",
+    "outline/keyboard-backspace",
+    "outline/keyboard-backspace-right",
+    "outline/keyboard-caps-lock",
+    "outline/keyboard-command",
+    "outline/keyboard-command-off",
+    "outline/keyboard-enter",
+    "outline/keyboard-escape",
+    "outline/keyboard-keypad-enter",
+    "outline/keyboard-option",
+    "outline/keyboard-shift",
+    "outline/list-numbers-increment",
+    "outline/person-walk-arrival",
+    "outline/person-walk-departure",
+    "outline/scan-exclamation",
+    "outline/waves-3-down",
+    "outline/waves-3-left",
+    "outline/waves-3-right",
+    "outline/waves-3-up"
   ],
   "source": {
-    "integrity": "sha512-WDY6TLfaGrMV4KP9w7YrHWupMK2pwVRYlQxinosm9v8LYGnpIvRh8rqg1CalUWfHZJUVbax23gFb/ndDjynyWg==",
-    "url": "https://registry.npmjs.org/@tabler/icons/-/icons-3.61.0.tgz"
+    "integrity": "sha512-GAnd989Zdn/Vsdddi2qTyMYrAjCcdkU2+Wmct2YCU4VOJEbYO0f4jbK2GnuQLsCFCezcTV/IHe3o8WteVNgSSg==",
+    "url": "https://registry.npmjs.org/@tabler/icons/-/icons-3.62.0.tgz"
   },
-  "version": "3.61.0"
+  "version": "3.62.0"
 }
