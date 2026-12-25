@@ -7,7 +7,7 @@ on:
       iconset:
         description: Iconset
         type: choice
-        options: [tabler, solar, iconoven]
+        options: [tabler, solar, iconoven, lucide]
         required: true
       review:
         description: Review ID from the current draft pull request

@@ -18,6 +18,11 @@ local sets: { [string]: { fullName: string, package: string, defaultStyle: strin
         defaultStyle = "round",
         package = "@iconoven/svg",
     },
+    lucide = {
+        fullName = "Lucide Icons",
+        defaultStyle = "outline",
+        package = "lucide-static",
+    },
     solar = {
         fullName = "Solar Icons",
         defaultStyle = "linear",

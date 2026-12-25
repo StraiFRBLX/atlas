@@ -25,6 +25,7 @@ local image, offset, size = Atlas.get(Atlas.solar.heart)
 | [Solar Icons](https://solar-icons.dev/) | `Atlas.solar` | `linear` | `bold`, `bold-duotone`, `broken`, `line-duotone`, `outline` | MIT or [CC BY 4.0](#iconset-specific-mentions), depending on the icon |
 | [Tabler Icons](https://tabler.io/icons) | `Atlas.tabler` | `outline` | `filled` for select icons | MIT |
 | [IconOven Icons](https://iconoven.com/) | `Atlas.iconoven` | `round` | `sharp` | MIT |
+| [Lucide Icons](https://lucide.dev/) | `Atlas.lucide` (after first approved release) | `outline` | — | ISC and MIT (Feather-derived icons) |
 
 `Atlas.apply` and `Atlas.get` use the default style when you omit the style argument.
 
