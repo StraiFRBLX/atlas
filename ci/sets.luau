@@ -38,6 +38,11 @@ local sets: { [string]: { fullName: string, package: string, defaultStyle: strin
         defaultStyle = "regular",
         package = "@mingcute/svg",
     },
+    hugeicons = {
+        fullName = "Hugeicons Core Free Icons",
+        defaultStyle = "stroke-rounded",
+        package = "@hugeicons/core-free-icons",
+    },
     solar = {
         fullName = "Solar Icons",
         defaultStyle = "linear",

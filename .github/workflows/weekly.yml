@@ -17,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        iconset: [tabler, solar, iconoven, lucide, phosphor, fluent, mingcute]
+        iconset: [tabler, solar, iconoven, lucide, phosphor, fluent, mingcute, hugeicons]
     concurrency:
       group: icons-${{ matrix.iconset }}
       cancel-in-progress: false

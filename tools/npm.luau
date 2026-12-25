@@ -58,6 +58,9 @@ return function(packageName: string, requested: string, readIcons: (string) -> a
 
         local folder = `{dir}/node_modules/{packageName}`
         local license = `{folder}/LICENSE`
+        if not fs.isFile(license) and fs.isFile(`{folder}/LICENSE.md`) then
+            license = `{folder}/LICENSE.md`
+        end
         local notice = `{folder}/LICENSE-THIRD-PARTY`
 
         return {
