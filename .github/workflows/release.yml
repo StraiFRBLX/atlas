@@ -7,7 +7,36 @@ permissions:
   contents: read
 
 jobs:
+  # Only admins can create v* tags, and only those tags can use the release environment.
+  dispatch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Start the release on the matching version tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python3 -c 'import tomllib; print(tomllib.load(open("ember.toml", "rb"))["package"]["version"])')
+          tag="v$version"
+          if ! sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$tag" --jq .sha); then
+            echo "::error::Cannot resolve $tag. An admin must tag $GITHUB_SHA with $tag before releasing from main."
+            exit 1
+          fi
+          if [[ "$sha" != "$GITHUB_SHA" ]]; then
+            echo "::error::$tag points to $sha, not $GITHUB_SHA. Select the tag directly to release that commit."
+            exit 1
+          fi
+          run=$(gh workflow run release.yml --ref "$tag")
+          echo "Started the $tag release: $run" | tee -a "$GITHUB_STEP_SUMMARY"
+
   package:
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       notes: ${{ steps.version.outputs.notes }}
