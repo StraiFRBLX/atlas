@@ -23,6 +23,11 @@ local sets: { [string]: { fullName: string, package: string, defaultStyle: strin
         defaultStyle = "outline",
         package = "lucide-static",
     },
+    phosphor = {
+        fullName = "Phosphor Icons",
+        defaultStyle = "regular",
+        package = "@phosphor-icons/core",
+    },
     solar = {
         fullName = "Solar Icons",
         defaultStyle = "linear",

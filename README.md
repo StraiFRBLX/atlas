@@ -26,6 +26,7 @@ local image, offset, size = Atlas.get(Atlas.solar.heart)
 | [Tabler Icons](https://tabler.io/icons) | `Atlas.tabler` | `outline` | `filled` for select icons | MIT |
 | [IconOven Icons](https://iconoven.com/) | `Atlas.iconoven` | `round` | `sharp` | MIT |
 | [Lucide Icons](https://lucide.dev/) | `Atlas.lucide` (after first approved release) | `outline` | — | ISC and MIT (Feather-derived icons) |
+| [Phosphor Icons](https://github.com/phosphor-icons/core) | `Atlas.phosphor` (after first approved release) | `regular` | `thin`, `light`, `bold`, `fill`, `duotone` | MIT |
 
 `Atlas.apply` and `Atlas.get` use the default style when you omit the style argument.
 
