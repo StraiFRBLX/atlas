@@ -33,6 +33,11 @@ local sets: { [string]: { fullName: string, package: string, defaultStyle: strin
         defaultStyle = "regular",
         package = "@fluentui/svg-icons",
     },
+    mingcute = {
+        fullName = "MingCute Icons",
+        defaultStyle = "regular",
+        package = "@mingcute/svg",
+    },
     solar = {
         fullName = "Solar Icons",
         defaultStyle = "linear",

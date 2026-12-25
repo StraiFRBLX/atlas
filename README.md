@@ -28,6 +28,7 @@ local image, offset, size = Atlas.get(Atlas.solar.heart)
 | [Lucide Icons](https://lucide.dev/) | `Atlas.lucide` (after first approved release) | `outline` | — | ISC and MIT (Feather-derived icons) |
 | [Phosphor Icons](https://github.com/phosphor-icons/core) | `Atlas.phosphor` (after first approved release) | `regular` | `thin`, `light`, `bold`, `fill`, `duotone` | MIT |
 | [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) | `Atlas.fluent` (after first approved release) | `regular` | `filled`, `light` where available | MIT |
+| [MingCute Icons](https://www.mingcute.com/) | `Atlas.mingcute` (after first approved release) | `regular` | `filled` | [Apache 2.0](https://github.com/mingcute-design/mingcute-icons/blob/main/LICENSE) |
 
 `Atlas.apply` and `Atlas.get` use the default style when you omit the style argument.
 

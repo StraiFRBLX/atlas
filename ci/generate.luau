@@ -42,6 +42,11 @@ local function runtimeLicenses(licenses: any)
                 "Could not identify the CC BY 4.0 license terms")
             license.notice = original.notice:gsub("For more details, please visit: [^\n]+\n+", "")
                 :gsub("%[([^%]]+)%]%(https?://[^%)]+%)", "%1")
+        elseif id == "Apache-2.0" then
+            -- Omit the header URL and the appendix's sample attribution, not the license terms.
+            local terms = assert(original.text:match("(Apache License.-END OF TERMS AND CONDITIONS)"),
+                "Could not identify the Apache 2.0 license terms")
+            license.text = terms:gsub("[ \t]+https?://www%.apache%.org/licenses/\r?\n", "")
         elseif id == "MIT" then
             license.text = original.text:gsub(" %(see https?://[^%)]+%)", "")
         end
