@@ -1,7 +1,7 @@
 [package]
 name = "straifrblx/atlas"
-version = "0.1.0"
-description = "Typed icon sets and sprite sheets for Roblox UI."
+version = "0.2.0"
+description = "Access thousands of free and open-source UI icons in Roblox, right from a single package."
 license = "MIT"
 repository = "https://github.com/StraiFRBLX/atlas"
 
