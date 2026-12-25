@@ -26,7 +26,7 @@ local function removeTree(dir: string)
     fs.removeDir(dir)
 end
 
-return function(packageName: string, requested: string, readIcons: (string) -> any)
+return function(packageName: string, requested: string, readIcons: (string) -> any, fallbackLicense: string?)
     -- npm only includes publication dates in the full package metadata.
     local response = net.request(`https://registry.npmjs.org/{packageName}`)
     assert(response.ok, `npm registry: HTTP {response.statusCode} {response.statusMessage}`)
@@ -57,6 +57,7 @@ return function(packageName: string, requested: string, readIcons: (string) -> a
         assert(install.ok, install.stderr)
 
         local folder = `{dir}/node_modules/{packageName}`
+        local license = `{folder}/LICENSE`
         local notice = `{folder}/LICENSE-THIRD-PARTY`
 
         return {
@@ -70,7 +71,7 @@ return function(packageName: string, requested: string, readIcons: (string) -> a
 
             license = {
                 spdx = release.license,
-                text = fs.readFile(`{folder}/LICENSE`),
+                text = if fallbackLicense and not fs.isFile(license) then fallbackLicense else fs.readFile(license),
                 notice = if fs.isFile(notice) then fs.readFile(notice) else nil,
             },
 

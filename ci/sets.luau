@@ -28,6 +28,11 @@ local sets: { [string]: { fullName: string, package: string, defaultStyle: strin
         defaultStyle = "regular",
         package = "@phosphor-icons/core",
     },
+    fluent = {
+        fullName = "Fluent UI System Icons",
+        defaultStyle = "regular",
+        package = "@fluentui/svg-icons",
+    },
     solar = {
         fullName = "Solar Icons",
         defaultStyle = "linear",
